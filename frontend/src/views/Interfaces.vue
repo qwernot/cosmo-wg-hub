@@ -591,7 +591,7 @@ async function load() {
   loading.value = true
   try {
     const data = await api.get<{ items: WgInterface[] }>('/interfaces')
-    list.value = data.items || []
+    list.value = (data.items || []).filter((it) => it.kind !== 'client' && it.kind !== 'bridge')
   } catch (e) {
     ElMessage.error((e as Error).message)
   } finally {

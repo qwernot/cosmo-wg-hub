@@ -113,13 +113,21 @@ func (s *Service) markSiteInterfaces(ctx context.Context, list []model.Interface
 		return // 读不到就不标：宁可少个标签，也不要靠猜打标
 	}
 	site := map[int64]bool{}
+	byIface := map[int64][]model.Peer{}
 	for i := range peers {
-		if isSitePeer(&peers[i]) {
-			site[peers[i].InterfaceID] = true
+		p := peers[i]
+		byIface[p.InterfaceID] = append(byIface[p.InterfaceID], p)
+		if isSitePeer(&p) {
+			site[p.InterfaceID] = true
 		}
 	}
 	for i := range list {
-		if site[list[i].ID] {
+		switch {
+		case list[i].EnableRelay:
+			list[i].Kind = model.IfaceKindBridge
+		case IsClientInterface(&list[i], byIface[list[i].ID]):
+			list[i].Kind = model.IfaceKindClient
+		case site[list[i].ID]:
 			list[i].Kind = model.IfaceKindSite
 		}
 	}

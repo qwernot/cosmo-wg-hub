@@ -65,6 +65,7 @@ const (
 	// 派生值不同而被判成「变了」）。
 	IfaceKindSite   = "site"
 	IfaceKindBridge = "bridge"
+	IfaceKindClient = "client"
 
 	// PeerDisabledQuota / PeerDisabledExpired 是设备被**自动**停用的原因（Peer.DisabledReason 的取值）。
 	//
@@ -252,7 +253,7 @@ func (p *Peer) EndpointString() string {
 	if p.EndpointHost == "" || p.EndpointPort == 0 {
 		return ""
 	}
-	return p.EndpointHost + ":" + itoa(p.EndpointPort)
+	return net.JoinHostPort(strings.Trim(strings.TrimSpace(p.EndpointHost), "[]"), itoa(p.EndpointPort))
 }
 
 func itoa(i int) string {

@@ -761,7 +761,7 @@ function stateTagType(row: WgPeer): 'success' | 'warning' | 'info' {
 
 async function loadInterfaces() {
   const data = await api.get<{ items: WgInterface[] }>('/interfaces')
-  interfaces.value = data.items || []
+  interfaces.value = (data.items || []).filter((it) => it.kind !== 'client' && it.kind !== 'bridge')
   if (!form.interface_id && interfaces.value.length) form.interface_id = interfaces.value[0].id
 }
 
@@ -770,7 +770,13 @@ async function load() {
   try {
     const q = ifaceFilter.value ? `?interface_id=${ifaceFilter.value}` : ''
     const data = await api.get<{ items: WgPeer[] }>(`/peers${q}`)
-    peers.value = data.items || []
+    const serverIfaceIds = new Set(interfaces.value.map((i) => i.id))
+    peers.value = (data.items || []).filter((p) => {
+      const rem = String(p.remark || '')
+      if (rem.startsWith('客户端连接') || rem.startsWith('桥接节点')) return false
+      if (serverIfaceIds.size > 0 && !serverIfaceIds.has(p.interface_id)) return false
+      return true
+    })
     selectedIds.value = []
   } catch (e) {
     ElMessage.error((e as Error).message)
