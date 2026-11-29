@@ -17,7 +17,7 @@
 在仓库目录下执行：
 
 ```bash
-sudo bash install.sh --port 8080
+sudo bash install.sh --port 9090
 ```
 
 安装完成后会自动注册 `cosmo-wg-hub` 系统服务与 **`cosmowg`** 控制命令。
@@ -51,5 +51,5 @@ docker compose up -d --build
 
 ```bash
 make build
-./wghub serve --dev --port 8080 --data /tmp/wghub-dev
+./wghub serve --dev --port 9090 --data /tmp/wghub-dev
 ```

@@ -28,9 +28,9 @@ need_root() {
 
 get_current_port() {
   if [[ -f "$SERVICE_FILE" ]]; then
-    grep -oE -- '--port[= ]+[0-9]+' "$SERVICE_FILE" | grep -oE '[0-9]+' | head -n1 || echo "8080"
+    grep -oE -- '--port[= ]+[0-9]+' "$SERVICE_FILE" | grep -oE '[0-9]+' | head -n1 || echo "9090"
   else
-    echo "8080"
+    echo "9090"
   fi
 }
 

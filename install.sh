@@ -7,7 +7,7 @@ REPO_URL="${REPO_URL:-https://github.com/qwernot/cosmo-wg-hub.git}"
 INSTALL_DIR="${INSTALL_DIR:-/opt/cosmo-wg-hub}"
 DATA_DIR="${DATA_DIR:-/var/lib/cosmo-wg-hub}"
 BIND_ADDR="${BIND_ADDR:-0.0.0.0}"
-WEB_PORT="${WEB_PORT:-8080}"
+WEB_PORT="${WEB_PORT:-9090}"
 SERVICE_NAME="cosmo-wg-hub"
 SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
 BIN_PATH="/usr/local/bin/wghub"
@@ -32,7 +32,7 @@ while [[ $# -gt 0 ]]; do
     --dir)    INSTALL_DIR="$2"; shift 2 ;;
     --repo)   REPO_URL="$2"; shift 2 ;;
     -h|--help)
-      echo "用法: sudo bash install.sh [--port 8080] [--bind 0.0.0.0] [--data /var/lib/cosmo-wg-hub] [--repo <git-url>]"
+      echo "用法: sudo bash install.sh [--port 9090] [--bind 0.0.0.0] [--data /var/lib/cosmo-wg-hub] [--repo <git-url>]"
       exit 0
       ;;
     *)

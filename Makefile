@@ -1,4 +1,4 @@
-VERSION ?= 1.0.1
+VERSION ?= 1.0.2
 BINARY  := wghub
 
 .PHONY: all frontend build pack clean dev
@@ -18,7 +18,7 @@ pack: build
 	upx --best --lzma $(BINARY)
 
 dev:
-	go run ./cmd/wghub --dev --port 8080 --data /tmp/wghub-dev
+	go run ./cmd/wghub --dev --port 9090 --data /tmp/wghub-dev
 
 clean:
 	rm -rf $(BINARY) internal/webui/dist frontend/dist

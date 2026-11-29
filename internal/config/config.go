@@ -27,8 +27,8 @@ type Config struct {
 func Load(args []string) *Config {
 	defaultData := envOr("WGHUB_DATA_DIR", "/var/lib/wghub")
 	c := &Config{
-		Version:  "1.0.1",
-		Port:     envInt("WGHUB_PORT", 8080),
+		Version:  "1.0.2",
+		Port:     envInt("WGHUB_PORT", 9090),
 		Bind:     envOr("WGHUB_BIND", "0.0.0.0"),
 		DataDir:  defaultData,
 		Dev:      envBool("WGHUB_DEV", false),
@@ -46,7 +46,7 @@ func Load(args []string) *Config {
 	_ = fs.Parse(args)
 
 	if c.Port == 0 {
-		c.Port = 8080
+		c.Port = 9090
 	}
 	return c
 }

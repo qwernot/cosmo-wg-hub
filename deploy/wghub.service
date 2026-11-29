@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/usr/local/bin/wghub serve --bind 0.0.0.0 --port 8080 --data /var/lib/wghub
+ExecStart=/usr/local/bin/wghub serve --bind 0.0.0.0 --port 9090 --data /var/lib/cosmo-wg-hub
 Restart=on-failure
 RestartSec=5
 AmbientCapabilities=CAP_NET_ADMIN CAP_NET_RAW

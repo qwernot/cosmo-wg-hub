@@ -15,16 +15,16 @@ RUN go mod download
 COPY cmd/ ./cmd/
 COPY internal/ ./internal/
 COPY --from=frontend-builder /app/frontend/dist ./internal/webui/dist
-RUN CGO_ENABLED=0 go build -trimpath -tags embedui -ldflags "-s -w -X main.buildVersion=1.0.1" -o /wghub ./cmd/wghub
+RUN CGO_ENABLED=0 go build -trimpath -tags embedui -ldflags "-s -w -X main.buildVersion=1.0.2" -o /wghub ./cmd/wghub
 
 # Stage 3: Minimal runtime image
 FROM alpine:3.21
 RUN apk add --no-cache ca-certificates tzdata iproute2 iptables nftables
 COPY --from=backend-builder /wghub /usr/local/bin/wghub
-ENV WGHUB_PORT=8080 \
+ENV WGHUB_PORT=9090 \
     WGHUB_BIND=0.0.0.0 \
     WGHUB_DATA_DIR=/var/lib/wghub
 VOLUME ["/var/lib/wghub"]
-EXPOSE 8080/tcp
+EXPOSE 9090/tcp
 ENTRYPOINT ["/usr/local/bin/wghub"]
 CMD ["serve"]
