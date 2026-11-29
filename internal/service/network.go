@@ -344,6 +344,7 @@ func (s *Service) checkClientAllowedIPs(ctx context.Context, ifaces []model.Inte
 	if len(home) == 0 {
 		return false, "没有探测到 NAS 所在的局域网网段，请到「系统设置」手动指定家里网段"
 	}
+	hasClientConn := false
 	for i := range ifaces {
 		it := &ifaces[i]
 		peers, err := s.Store.ListPeers(ctx, it.ID)
@@ -355,6 +356,11 @@ func (s *Service) checkClientAllowedIPs(ctx context.Context, ifaces []model.Inte
 			if !p.Enabled {
 				continue
 			}
+			// 跳过「客户端连接 / 云端桥接接入端」：它的 AllowedIPs 是远端网段，不是手机扫码配置。
+			if strings.TrimSpace(p.EndpointHost) != "" || strings.HasPrefix(p.Remark, ClientPeerRemark) || strings.HasPrefix(p.Remark, BridgeSpokeRemark) {
+				hasClientConn = true
+				continue
+			}
 			if p.RouteMode == model.RouteModeFull {
 				return true, fmt.Sprintf("设备「%s」使用「在外上网也走家里」，所有流量都经隧道，已覆盖家里网段", describePeer(p))
 			}
@@ -363,13 +369,13 @@ func (s *Service) checkClientAllowedIPs(ctx context.Context, ifaces []model.Inte
 				return true, fmt.Sprintf("设备「%s」的通行范围 %s 已包含家里网段 %s",
 					describePeer(p), strings.Join(allowed, "、"), strings.Join(home, "、"))
 			}
-			// 只说**真缺的那几段**：此前这里把整个家里网段列表念一遍，于是会出现
-			// 「通行范围是 192.168.2.0/24，不含家里网段 192.168.2.0/24」这种自相矛盾的结论 ——
-			// 用户看到的是一个明明已经配好的网段，只能去改一个本来没问题的设置（真机反馈过）。
 			return false, fmt.Sprintf(
 				"设备「%s」的通行范围是 %s，缺家里网段 %s —— 设备根本不会把访问家里其它设备的流量送进隧道",
 				describePeer(p), strings.Join(allowed, "、"), strings.Join(missingSubnets(allowed, home), "、"))
 		}
+	}
+	if hasClientConn {
+		return true, "当前为客户端出站连接，本机内网转发规则已就绪"
 	}
 	return false, "这些连接下还没有已启用的设备，先在「我的设备」里添加一台并重新生成二维码"
 }
