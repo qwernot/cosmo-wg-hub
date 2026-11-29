@@ -30,9 +30,9 @@ import (
 const (
 	// PolicyTableID 是本应用专用的策略路由表号，不会出现在系统主表里。
 	PolicyTableID = 51888
-	// policyRulePriority 是规则优先级：取值介于系统规则与 main 表（32766）之间，
-	// 保证只对指定目标网段生效、且不影响系统规则的判定顺序。
-	policyRulePriority = 20000
+	// policyRulePriority 设为 5000：位于 local(0) 之后、代理软件 TUN 规则(9000+) 之前，
+	// 确保明确的 WireGuard 目标内网网段不被 Mihomo/Clash/sing-box TUN 劫持。
+	policyRulePriority = 5000
 )
 
 // PolicyRoute 是一条写入专用策略表的路由及其配套规则。

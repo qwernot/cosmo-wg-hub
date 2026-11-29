@@ -30,6 +30,8 @@
   --apple-blue: #0071e3;
   --apple-blue-hover: #005bb5;
   --apple-green: #10b981;
+  --table-fixed-bg: #f6f8fc;
+  --table-fixed-bg-hover: #edf2fa;
 
   --wghub-bg: transparent;
   --wghub-card: var(--glass-bg);
@@ -69,6 +71,8 @@ html.dark {
   --apple-blue: #0a84ff;
   --apple-blue-hover: #3399ff;
   --apple-green: #30d158;
+  --table-fixed-bg: #121624;
+  --table-fixed-bg-hover: #1a2033;
 
   --wghub-bg: transparent;
   --wghub-card: var(--glass-bg);
@@ -443,6 +447,19 @@ html.dark .el-alert--success.is-light {
 
 .el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell {
   background-color: var(--glass-bg-hover) !important;
+}
+
+/* 横向滚动表格的固定列（fixed="left" / fixed="right"）：必须使用不透明底色，防止滚动列文字穿透重叠 */
+.el-table th.el-table-fixed-column--left,
+.el-table td.el-table-fixed-column--left,
+.el-table th.el-table-fixed-column--right,
+.el-table td.el-table-fixed-column--right {
+  background-color: var(--table-fixed-bg) !important;
+}
+
+.el-table--enable-row-hover .el-table__body tr:hover > td.el-table-fixed-column--left,
+.el-table--enable-row-hover .el-table__body tr:hover > td.el-table-fixed-column--right {
+  background-color: var(--table-fixed-bg-hover) !important;
 }
 
 .el-popper.is-light,

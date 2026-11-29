@@ -30,7 +30,7 @@
               effect="plain"
               round
             >
-              { issues.length }
+              {{ issues.length }}
             </el-tag>
           </span>
         </template>
