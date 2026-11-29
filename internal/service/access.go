@@ -95,6 +95,10 @@ func (s *Service) diagnoseInterfaceAccess(ctx context.Context, it *model.Interfa
 		if !p.Enabled {
 			continue
 		}
+		// 客户端出站连接（主动连外部服务端/云端桥接）：AllowedIPs 是远端网段，不适用服务端「设备地址落在隧道网段内」校验。
+		if strings.TrimSpace(p.EndpointHost) != "" || strings.HasPrefix(p.Remark, ClientPeerRemark) || strings.HasPrefix(p.Remark, BridgeSpokeRemark) {
+			continue
+		}
 		_, extra := wgconf.SplitClientAndServerIPs(it, p)
 		scope := s.clientAllowedIPs(ctx, it, p, extra)
 		name := displayPeerName(p)

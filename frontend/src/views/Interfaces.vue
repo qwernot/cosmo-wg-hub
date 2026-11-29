@@ -8,9 +8,6 @@
       <el-button :icon="Download" @click="exportAll">导出连接配置</el-button>
       <el-button v-if="session.can('iface.write')" :icon="Refresh" @click="applyNow">立即应用</el-button>
       <el-button :icon="Reading" @click="helpVisible = true">配置说明</el-button>
-      <el-button v-if="session.can('iface.write')" :icon="Connection" @click="interconnectVisible = true">
-        与另一台 NAS 互联
-      </el-button>
       <div style="flex: 1"></div>
       <ViewSwitch v-model="viewMode" />
       <el-tag size="small" type="info" effect="plain">共 {{ list.length }} 条连接</el-tag>

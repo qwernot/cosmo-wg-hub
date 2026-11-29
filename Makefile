@@ -1,4 +1,4 @@
-VERSION ?= 1.0.4
+VERSION ?= 1.0.5
 BINARY  := wghub
 
 .PHONY: all frontend build pack clean dev

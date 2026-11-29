@@ -116,6 +116,12 @@ func (s *Server) mountAPI(r chi.Router) {
 		r.With(s.requirePerm(model.PermIfaceWrite)).Post("/ddns/run", s.handleDDNSRun)
 		r.With(s.requirePerm(model.PermIfaceWrite)).Post("/ddns/apply-endpoint", s.handleDDNSApplyEndpoint)
 
+		// 客户端连接（本机作为 WireGuard 客户端主动连接外部服务端）
+		r.Get("/clients", s.handleListClientConns)
+		r.With(s.requirePerm(model.PermIfaceWrite)).Post("/clients/import", s.handleImportClientConf)
+		r.With(s.requirePerm(model.PermIfaceWrite)).Post("/clients", s.handleCreateClientConn)
+		r.With(s.requirePerm(model.PermIfaceWrite)).Patch("/clients/{id}", s.handleUpdateClientConn)
+
 		// 云端桥接中继（Hub-Spoke 多点内网穿透组网）
 		r.Get("/bridge/hubs", s.handleListBridgeHubs)
 		r.With(s.requirePerm(model.PermIfaceWrite)).Post("/bridge/hubs", s.handleCreateBridgeHub)

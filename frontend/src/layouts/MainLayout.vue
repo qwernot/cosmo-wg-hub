@@ -236,6 +236,7 @@ import {
   WarningFilled,
   Search,
   Compass,
+  Promotion,
 } from '@element-plus/icons-vue'
 import { api } from '@/api/client'
 import ConfigHelpDrawer from '@/components/ConfigHelpDrawer.vue'
@@ -281,6 +282,7 @@ const navs = [
   { name: 'dashboard', label: '总览', short: '总览', icon: Odometer },
   { name: 'interfaces', label: '我的连接', short: '连接', icon: Link },
   { name: 'peers', label: '我的设备', short: '设备', icon: User },
+  { name: 'clients', label: '客户端连接', short: '客户端', icon: Promotion },
   { name: 'bridge', label: '云端桥接', short: '桥接', icon: Connection },
   { name: 'ddns', label: 'DDNS 域名', short: 'DDNS', icon: Compass },
   { name: 'logs', label: '运行记录', short: '记录', icon: Document },
@@ -292,6 +294,7 @@ const titles: Record<string, string> = {
   dashboard: '总览',
   interfaces: '我的连接',
   peers: '我的设备',
+  clients: '客户端连接',
   bridge: '云端桥接',
   ddns: 'DDNS 动态域名',
   logs: '运行记录',

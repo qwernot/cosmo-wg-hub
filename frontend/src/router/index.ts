@@ -15,6 +15,7 @@ const router = createRouter({
         { path: 'dashboard', name: 'dashboard', component: () => import('@/views/Dashboard.vue') },
         { path: 'interfaces', name: 'interfaces', component: () => import('@/views/Interfaces.vue') },
         { path: 'peers', name: 'peers', component: () => import('@/views/Peers.vue') },
+        { path: 'clients', name: 'clients', component: () => import('@/views/Clients.vue') },
         { path: 'bridge', name: 'bridge', component: () => import('@/views/Bridge.vue') },
         { path: 'ddns', name: 'ddns', component: () => import('@/views/DDNS.vue') },
         { path: 'logs', name: 'logs', component: () => import('@/views/Logs.vue') },

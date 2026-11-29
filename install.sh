@@ -64,14 +64,25 @@ detect_arch() {
 
 download_file() {
   local url="$1" dest="$2"
-  if command -v curl >/dev/null 2>&1; then
-    curl -fsSL --connect-timeout 15 --retry 2 "$url" -o "$dest"
-  elif command -v wget >/dev/null 2>&1; then
-    wget -qO "$dest" "$url"
-  else
-    err "未检测到 curl 或 wget，无法下载预编译包"
-    return 1
+  local candidates=("$url")
+  if [[ "$url" == https://github.com/* || "$url" == https://raw.githubusercontent.com/* ]]; then
+    candidates+=("https://ghfast.top/${url}" "https://gh-proxy.com/${url}")
   fi
+  for u in "${candidates[@]}"; do
+    if command -v curl >/dev/null 2>&1; then
+      if curl -fsSL --connect-timeout 12 --retry 1 "$u" -o "$dest" 2>/dev/null; then
+        return 0
+      fi
+    elif command -v wget >/dev/null 2>&1; then
+      if wget -q --timeout=12 -O "$dest" "$u" 2>/dev/null; then
+        return 0
+      fi
+    else
+      err "未检测到 curl 或 wget，无法下载预编译包"
+      return 1
+    fi
+  done
+  return 1
 }
 
 ARCH="$(detect_arch)"
