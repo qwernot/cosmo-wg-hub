@@ -1,0 +1,530 @@
+/* ============================================================
+   Apple Dynamic Desktop / Liquid Glass Design System for WG-Hub
+   ============================================================ */
+
+:root {
+  --system-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono-font: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  /* ── 白天模式 (macOS Light Glass) ── */
+  --bg-color: #f1f4fa;
+  --mesh-1: rgba(147, 197, 253, 0.65);
+  --mesh-2: rgba(244, 182, 219, 0.52);
+  --mesh-3: rgba(196, 181, 253, 0.52);
+  --mesh-4: rgba(110, 231, 183, 0.48);
+
+  --orb-opacity: 0.45;
+
+  --topbar-bg: rgba(255, 255, 255, 0.72);
+  --sidebar-bg: rgba(255, 255, 255, 0.66);
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-hover: rgba(255, 255, 255, 0.86);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.88);
+  --glass-border-subtle: rgba(148, 163, 184, 0.22);
+  --glass-highlight: inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
+  --glass-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.08), 0 2px 10px rgba(15, 23, 42, 0.03);
+  --glass-shadow-hover: 0 24px 48px -10px rgba(15, 23, 42, 0.12), 0 4px 14px rgba(15, 23, 42, 0.05);
+
+  --apple-blue: #0071e3;
+  --apple-blue-hover: #005bb5;
+  --apple-green: #10b981;
+
+  --wghub-bg: transparent;
+  --wghub-card: var(--glass-bg);
+  --wghub-border: var(--glass-border-subtle);
+  --wghub-radius: 16px;
+
+  --el-color-primary: var(--apple-blue);
+  --el-color-primary-light-3: #3b93ec;
+  --el-color-primary-dark-2: var(--apple-blue-hover);
+  --el-bg-color: rgba(255, 255, 255, 0.78);
+  --el-bg-color-overlay: rgba(255, 255, 255, 0.9);
+  --el-fill-color-blank: transparent;
+  --el-border-radius-base: 10px;
+}
+
+/* ── 黑夜模式 (macOS Dark Glass) ── */
+html.dark {
+  --bg-color: #07090f;
+  --mesh-1: rgba(94, 92, 230, 0.36);
+  --mesh-2: rgba(191, 90, 242, 0.28);
+  --mesh-3: rgba(10, 132, 255, 0.24);
+  --mesh-4: rgba(48, 209, 88, 0.18);
+
+  --orb-opacity: 0.38;
+
+  --topbar-bg: rgba(16, 20, 32, 0.66);
+  --sidebar-bg: rgba(14, 18, 30, 0.62);
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-hover: rgba(255, 255, 255, 0.1);
+  --glass-bg-strong: rgba(20, 25, 40, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border-subtle: rgba(255, 255, 255, 0.12);
+  --glass-highlight: inset 0 1px 1px 0 rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.22);
+  --glass-shadow-hover: 0 28px 60px -10px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.28);
+
+  --apple-blue: #0a84ff;
+  --apple-blue-hover: #3399ff;
+  --apple-green: #30d158;
+
+  --wghub-bg: transparent;
+  --wghub-card: var(--glass-bg);
+  --wghub-border: var(--glass-border-subtle);
+
+  --el-color-primary: var(--apple-blue);
+  --el-color-primary-light-3: #409cff;
+  --el-color-primary-dark-2: #0066cc;
+  --el-bg-color: rgba(18, 22, 36, 0.78);
+  --el-bg-color-overlay: rgba(22, 27, 44, 0.92);
+  --el-fill-color-blank: transparent;
+}
+
+html,
+body {
+  font-family: var(--system-font);
+  background-color: var(--bg-color) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* 苹果微质感半透明滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(140, 140, 165, 0.28);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(140, 140, 165, 0.46);
+  background-clip: padding-box;
+}
+
+/* ============================================================
+   动态流体桌面壁纸 (macOS Dynamic Aurora Mesh)
+   ============================================================ */
+.aurora-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.aurora-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(85px);
+  opacity: var(--orb-opacity);
+  will-change: transform;
+  transition: opacity 0.5s ease;
+}
+
+.orb-1 {
+  width: 640px;
+  height: 640px;
+  background: radial-gradient(circle, var(--mesh-1) 0%, rgba(94, 92, 230, 0) 70%);
+  top: -150px;
+  left: 8%;
+  animation: wgFloatOrb1 24s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, var(--mesh-2) 0%, rgba(191, 90, 242, 0) 70%);
+  top: 22%;
+  right: -100px;
+  animation: wgFloatOrb2 28s ease-in-out infinite alternate;
+}
+
+.orb-3 {
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, var(--mesh-4) 0%, rgba(48, 209, 88, 0) 70%);
+  bottom: 4%;
+  left: 16%;
+  animation: wgFloatOrb3 22s ease-in-out infinite alternate;
+}
+
+.orb-4 {
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, var(--mesh-3) 0%, rgba(10, 132, 255, 0) 70%);
+  top: 52%;
+  right: 18%;
+  animation: wgFloatOrb4 30s ease-in-out infinite alternate;
+}
+
+@keyframes wgFloatOrb1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(70px, 85px) scale(1.12); }
+}
+@keyframes wgFloatOrb2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-75px, 60px) scale(0.92); }
+}
+@keyframes wgFloatOrb3 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(60px, -65px) scale(1.08); }
+}
+@keyframes wgFloatOrb4 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-55px, -50px) scale(1.05); }
+}
+
+.app-glass-root {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   布局与导航毛玻璃化
+   ============================================================ */
+.wghub-layout {
+  background: transparent !important;
+}
+
+.wghub-sidebar {
+  background: var(--sidebar-bg) !important;
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border-right: 1px solid var(--glass-border-subtle) !important;
+  box-shadow: var(--glass-highlight);
+}
+
+.wghub-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.wghub-brand-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(10, 132, 255, 0.28);
+}
+
+.wghub-menu,
+.wghub-menu.el-menu {
+  background: transparent !important;
+  border-right: none !important;
+  padding: 6px 10px;
+}
+
+.wghub-menu .el-menu-item {
+  border-radius: 10px;
+  margin-bottom: 4px;
+  height: 42px;
+  line-height: 42px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.wghub-menu .el-menu-item:hover {
+  background: var(--glass-bg-hover) !important;
+}
+
+.wghub-menu .el-menu-item.is-active {
+  background: rgba(10, 132, 255, 0.14) !important;
+  color: var(--apple-blue) !important;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.wghub-header {
+  background: var(--topbar-bg) !important;
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border-bottom: 1px solid var(--glass-border-subtle) !important;
+  box-shadow: var(--glass-highlight);
+}
+
+.wghub-bottom-nav {
+  background: var(--topbar-bg) !important;
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border-top: 1px solid var(--glass-border-subtle) !important;
+}
+
+.wghub-main,
+.wghub-content {
+  background: transparent !important;
+}
+
+/* ============================================================
+   Element Plus & 业务卡片 / 描述列表 / 提示条 / 标签页 液态毛玻璃
+   ============================================================ */
+.el-card,
+.wghub-card,
+.wghub-stat,
+.wghub-card-grid .wghub-item-card {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.wghub-card-grid .wghub-item-card:hover,
+.wghub-stat:hover {
+  background: var(--glass-bg-hover) !important;
+  box-shadow: var(--glass-shadow-hover), var(--glass-highlight) !important;
+}
+
+/* 确保堆叠卡片之间始终留足呼吸间距，避免毛玻璃边框与阴影互相贴合/重合 */
+.wghub-card {
+  margin-bottom: 16px;
+}
+
+.wghub-card + .wghub-card {
+  margin-top: 16px;
+}
+
+/* 顶部视图切换器（如总览 / 网络拓扑）与下方卡片保持舒适间距 */
+.wghub-page-tabs {
+  margin-bottom: 16px !important;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border-subtle);
+  backdrop-filter: blur(18px);
+}
+
+.wghub-page-tabs .el-radio-button__inner {
+  border: none !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  padding: 6px 14px;
+}
+
+.wghub-page-tabs .el-radio-button__original-radio:checked + .el-radio-button__inner {
+  background: linear-gradient(180deg, var(--apple-blue) 0%, var(--apple-blue-hover) 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.3) !important;
+}
+
+.el-card__header {
+  border-bottom: 1px solid var(--glass-border-subtle) !important;
+}
+
+/* 描述列表（系统设置 · 关于 / 体检详情等） */
+.el-descriptions__body,
+.el-descriptions__table {
+  background: transparent !important;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.el-descriptions__body .el-descriptions__table.is-bordered .el-descriptions__cell {
+  border-color: var(--glass-border-subtle) !important;
+}
+
+.el-descriptions__label.el-descriptions__cell.is-bordered-label {
+  background: var(--glass-bg-hover) !important;
+  font-weight: 600;
+}
+
+.el-descriptions__content.el-descriptions__cell.is-bordered-content {
+  background: transparent !important;
+}
+
+/* 提示横幅（el-alert）毛玻璃化 */
+.el-alert {
+  border-radius: 14px !important;
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--glass-border-subtle) !important;
+}
+
+html.dark .el-alert--info.is-light {
+  background-color: rgba(10, 132, 255, 0.1) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+html.dark .el-alert--warning.is-light {
+  background-color: rgba(255, 159, 10, 0.12) !important;
+}
+
+html.dark .el-alert--error.is-light {
+  background-color: rgba(255, 69, 58, 0.14) !important;
+}
+
+html.dark .el-alert--success.is-light {
+  background-color: rgba(48, 209, 88, 0.12) !important;
+}
+
+/* 顶部分段标签页（系统设置 / 系统维护 / 运行记录 / 云端桥接） */
+.el-tabs__nav-wrap::after {
+  background-color: var(--glass-border-subtle) !important;
+}
+
+.el-tabs__item {
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.el-tabs__item.is-active {
+  color: var(--apple-blue) !important;
+  font-weight: 600;
+}
+
+.el-tabs__active-bar {
+  background-color: var(--apple-blue) !important;
+  height: 2.5px !important;
+  border-radius: 999px;
+}
+
+/* 折叠面板与分段单选按钮 */
+.el-collapse,
+.el-collapse-item__header,
+.el-collapse-item__wrap {
+  background: transparent !important;
+  border-color: var(--glass-border-subtle) !important;
+}
+
+.el-radio-button__inner {
+  background: var(--glass-bg) !important;
+  border-color: var(--glass-border-subtle) !important;
+}
+
+.el-radio-button__original-radio:checked + .el-radio-button__inner {
+  background: var(--apple-blue) !important;
+  border-color: var(--apple-blue) !important;
+  color: #ffffff !important;
+}
+
+.el-dialog,
+.el-drawer {
+  background: var(--glass-bg-strong) !important;
+  backdrop-filter: blur(36px) saturate(200%);
+  -webkit-backdrop-filter: blur(36px) saturate(200%);
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--glass-shadow-hover), var(--glass-highlight) !important;
+}
+
+.el-drawer {
+  border-radius: 0 !important;
+}
+
+.el-table,
+.el-table tr,
+.el-table th.el-table__cell,
+.el-table td.el-table__cell {
+  background-color: transparent !important;
+}
+
+.el-table th.el-table__cell {
+  border-bottom-color: var(--glass-border-subtle) !important;
+}
+
+.el-table td.el-table__cell {
+  border-bottom-color: var(--glass-border-subtle) !important;
+}
+
+.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell {
+  background-color: var(--glass-bg-hover) !important;
+}
+
+.el-popper.is-light,
+.el-dropdown__popper,
+.el-select__popper {
+  background: var(--glass-bg-strong) !important;
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+
+.el-dropdown-menu {
+  background: transparent !important;
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  background-color: var(--glass-bg) !important;
+  border-radius: 10px !important;
+  backdrop-filter: blur(12px);
+}
+
+.el-button {
+  border-radius: 10px !important;
+}
+
+.el-button--primary:not(.is-plain):not(.is-link):not(.is-text) {
+  background: linear-gradient(180deg, var(--apple-blue) 0%, var(--apple-blue-hover) 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(10, 132, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.el-button--primary:not(.is-plain):not(.is-link):not(.is-text):hover {
+  filter: brightness(1.06);
+}
+
+.el-button--primary.is-plain {
+  background: rgba(10, 132, 255, 0.12) !important;
+  border: 1px solid rgba(10, 132, 255, 0.32) !important;
+  color: var(--apple-blue) !important;
+  backdrop-filter: blur(12px);
+}
+
+.el-button--primary.is-plain:hover {
+  background: linear-gradient(180deg, var(--apple-blue) 0%, var(--apple-blue-hover) 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+.el-tag {
+  border-radius: 999px !important;
+}
+
+/* ============================================================
+   登录页 & 初始化页毛玻璃化
+   ============================================================ */
+.wghub-auth-page,
+.login-page {
+  background: transparent !important;
+}
+
+.wghub-auth-shell,
+.login-shell {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(34px) saturate(195%);
+  -webkit-backdrop-filter: blur(34px) saturate(195%);
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--glass-shadow-hover), var(--glass-highlight) !important;
+}
+
+.login-main {
+  background: transparent !important;
+}
+
+.wghub-auth-logo,
+.login-logo,
+.login-logo-sm {
+  border-radius: 14px !important;
+  box-shadow: 0 8px 22px rgba(10, 132, 255, 0.3);
+}

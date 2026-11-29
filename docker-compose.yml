@@ -1,0 +1,21 @@
+services:
+  wghub:
+    build: .
+    container_name: wghub
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_MODULE
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    environment:
+      - WGHUB_PORT=8080
+      - WGHUB_BIND=0.0.0.0
+      - WGHUB_DATA_DIR=/var/lib/wghub
+    volumes:
+      - ./data:/var/lib/wghub

@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+# cosmowg — Cosmo WG-Hub 系统管理命令行工具
+set -euo pipefail
+
+SERVICE_NAME="cosmo-wg-hub"
+SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
+BIN_PATH="/usr/local/bin/wghub"
+DATA_DIR="${WGHUB_DATA_DIR:-/var/lib/cosmo-wg-hub}"
+INSTALL_DIR="/opt/cosmo-wg-hub"
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m'
+
+info()  { echo -e "${BLUE}[cosmowg]${NC} $*"; }
+ok()    { echo -e "${GREEN}[cosmowg]${NC} $*"; }
+warn()  { echo -e "${YELLOW}[cosmowg]${NC} $*"; }
+err()   { echo -e "${RED}[cosmowg]${NC} $*" >&2; }
+
+need_root() {
+  if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
+    err "该操作需要 root 权限，请使用 sudo cosmowg $*"
+    exit 1
+  fi
+}
+
+get_current_port() {
+  if [[ -f "$SERVICE_FILE" ]]; then
+    grep -oE -- '--port[= ]+[0-9]+' "$SERVICE_FILE" | grep -oE '[0-9]+' | head -n1 || echo "8080"
+  else
+    echo "8080"
+  fi
+}
+
+get_current_data() {
+  if [[ -f "$SERVICE_FILE" ]]; then
+    grep -oE -- '--data[= ]+[^ ]+' "$SERVICE_FILE" | awk '{print $NF}' | sed 's/--data=//' | head -n1 || echo "$DATA_DIR"
+  else
+    echo "$DATA_DIR"
+  fi
+}
+
+show_help() {
+  local port
+  port="$(get_current_port)"
+  cat <<EOF
+Cosmo WG-Hub 系统控制命令 (cosmowg)
+
+用法:
+  cosmowg start                          启动服务
+  cosmowg stop                           停止服务
+  cosmowg restart                        重启服务
+  cosmowg status                         查看服务运行状态与访问地址
+  cosmowg logs [行数]                    查看实时运行日志（默认最近 100 行）
+  cosmowg port <新端口>                  修改 Web 监听端口并自动重启
+  cosmowg reset-password <账号> [新密码]  重置指定账号密码
+  cosmowg reset-2fa <账号>               关闭指定账号两步验证
+  cosmowg cleanup                        清理本应用创建的 WireGuard 网卡与转发规则
+  cosmowg update                         从源码目录拉取更新并重新编译部署
+  cosmowg uninstall                      卸载服务（自动清理网络对象）
+  cosmowg version                        查看当前版本
+
+当前 Web 端口: ${port}   数据目录: $(get_current_data)
+EOF
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  start)
+    need_root start
+    systemctl start "$SERVICE_NAME"
+    ok "服务已启动（端口: $(get_current_port)）"
+    ;;
+  stop)
+    need_root stop
+    systemctl stop "$SERVICE_NAME"
+    ok "服务已停止"
+    ;;
+  restart)
+    need_root restart
+    systemctl restart "$SERVICE_NAME"
+    ok "服务已重启（端口: $(get_current_port)）"
+    ;;
+  status)
+    systemctl status "$SERVICE_NAME" --no-pager -l || true
+    echo ""
+    info "Web 监听端口: $(get_current_port) | 数据目录: $(get_current_data)"
+    ;;
+  logs|log)
+    lines="${1:-100}"
+    journalctl -u "$SERVICE_NAME" -n "$lines" -f
+    ;;
+  port)
+    need_root port
+    new_port="${1:-}"
+    if [[ ! "$new_port" =~ ^[0-9]+$ ]] || (( new_port < 1 || new_port > 65535 )); then
+      err "请输入合法端口号（1-65535），例如: cosmowg port 9090"
+      exit 1
+    fi
+    if [[ ! -f "$SERVICE_FILE" ]]; then
+      err "未找到 systemd 服务文件: $SERVICE_FILE"
+      exit 1
+    fi
+    sed -i -E "s/--port[= ]+[0-9]+/--port ${new_port}/g" "$SERVICE_FILE"
+    systemctl daemon-reload
+    systemctl restart "$SERVICE_NAME"
+    ok "Web 监听端口已修改为 ${new_port} 并已重启服务"
+    ;;
+  reset-password)
+    need_root reset-password
+    if [[ $# -lt 1 ]]; then
+      err "用法: cosmowg reset-password <用户名> [新密码]"
+      exit 1
+    fi
+    data_dir="$(get_current_data)"
+    "$BIN_PATH" reset-password "$@" --data "$data_dir"
+    ;;
+  reset-2fa)
+    need_root reset-2fa
+    if [[ $# -lt 1 ]]; then
+      err "用法: cosmowg reset-2fa <用户名>"
+      exit 1
+    fi
+    data_dir="$(get_current_data)"
+    "$BIN_PATH" reset-2fa "$1" --data "$data_dir"
+    ;;
+  cleanup)
+    need_root cleanup
+    data_dir="$(get_current_data)"
+    "$BIN_PATH" serve --cleanup --data "$data_dir"
+    ok "已清理本应用创建的网络对象"
+    ;;
+  update)
+    need_root update
+    if [[ ! -d "$INSTALL_DIR/.git" ]]; then
+      err "未找到源码目录 $INSTALL_DIR，请重新运行 install.sh 进行更新"
+      exit 1
+    fi
+    info "正在拉取最新代码并重新编译..."
+    cd "$INSTALL_DIR"
+    git pull --ff-only
+    make build
+    systemctl stop "$SERVICE_NAME" || true
+    install -m 755 "$INSTALL_DIR/wghub" "$BIN_PATH"
+    install -m 755 "$INSTALL_DIR/deploy/cosmowg" /usr/local/bin/cosmowg
+    systemctl start "$SERVICE_NAME"
+    ok "更新完成，当前版本: $("$BIN_PATH" version)"
+    ;;
+  uninstall)
+    need_root uninstall
+    warn "即将卸载 ${SERVICE_NAME} 并清理其创建的 WireGuard 网卡与转发规则..."
+    data_dir="$(get_current_data)"
+    systemctl stop "$SERVICE_NAME" 2>/dev/null || true
+    systemctl disable "$SERVICE_NAME" 2>/dev/null || true
+    if [[ -x "$BIN_PATH" ]]; then
+      "$BIN_PATH" serve --cleanup --data "$data_dir" || true
+    fi
+    rm -f "$SERVICE_FILE" "$BIN_PATH" /usr/local/bin/cosmowg
+    systemctl daemon-reload
+    read -r -p "是否同时删除数据目录 ${data_dir}？[y/N]: " ans || ans="n"
+    if [[ "${ans,,}" == "y" ]]; then
+      rm -rf "$data_dir"
+      ok "数据目录已删除"
+    else
+      info "已保留数据目录: ${data_dir}"
+    fi
+    ok "卸载完成"
+    ;;
+  version|-v|--version)
+    if [[ -x "$BIN_PATH" ]]; then
+      "$BIN_PATH" version
+    else
+      err "未找到二进制文件: $BIN_PATH"
+      exit 1
+    fi
+    ;;
+  help|-h|--help|*)
+    show_help
+    ;;
+esac
