@@ -723,6 +723,7 @@ func (b *linuxBackend) syncRoutes(link netlink.Link, spec model.InterfaceSpec, p
 
 	want := PlanPolicyRoutes(spec.Name, plan)
 
+	before := len(diff.Actions)
 	if opts.DryRun {
 		for _, pr := range want {
 			diff.Append("将添加策略路由 %s dev %s（专用表 %d）", pr.CIDR, spec.Name, pr.Table)
@@ -730,8 +731,19 @@ func (b *linuxBackend) syncRoutes(link netlink.Link, spec model.InterfaceSpec, p
 	} else {
 		b.applyPolicyRoutesLocked(spec.Name, want, idx, diff)
 	}
-	if msg := DescribeSkip(plan.Skip); msg != "" {
-		diff.Append("为保护 NAS 系统网络，以下网段未添加路由：%s", msg)
+	// 仅在预演或路由确实发生变更时输出跳过提示，且忽略“属于本连接自身网段，无需添加”这类常态项，
+	// 避免每 10 秒收敛周期重复刷屏日志与写入 SQLite。
+	if opts.DryRun || len(diff.Actions) > before {
+		var realSkips []RouteSkip
+		for _, sk := range plan.Skip {
+			if strings.Contains(sk.Reason, "属于本连接自身网段") {
+				continue
+			}
+			realSkips = append(realSkips, sk)
+		}
+		if msg := DescribeSkip(realSkips); msg != "" {
+			diff.Append("为保护本机系统网络，以下网段未添加路由：%s", msg)
+		}
 	}
 }
 

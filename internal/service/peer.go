@@ -375,6 +375,9 @@ func (s *Service) DeletePeer(ctx context.Context, id int64, a Actor) error {
 	if err := s.Store.DeletePeer(ctx, id); err != nil {
 		return err
 	}
+	if it, gerr := s.Store.GetInterface(ctx, p.InterfaceID); gerr == nil && it != nil && it.EnableRelay {
+		_ = s.syncBridgeSpokeRoutes(ctx, it)
+	}
 	s.audit(ctx, a, "peer.delete", "peer", fmt.Sprint(id), p.Name, "", "ok", "")
 	return s.reconcile(ctx)
 }
