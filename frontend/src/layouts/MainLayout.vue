@@ -139,20 +139,6 @@
           <component :is="Component" />
         </router-view>
       </main>
-
-      <!-- 移动端底部导航 -->
-      <nav v-if="isMobile" class="wghub-bottom-nav">
-        <button
-          v-for="n in navs"
-          :key="n.name"
-          class="wghub-bottom-nav-item"
-          :class="{ active: route.name === n.name }"
-          @click="router.push({ name: n.name })"
-        >
-          <el-icon><component :is="n.icon" /></el-icon>
-          <span>{{ n.short }}</span>
-        </button>
-      </nav>
     </div>
 
     <!-- 移动端抽屉导航 -->

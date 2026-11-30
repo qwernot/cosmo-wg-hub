@@ -259,13 +259,6 @@ body {
   box-shadow: var(--glass-highlight);
 }
 
-.wghub-bottom-nav {
-  background: var(--topbar-bg) !important;
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
-  border-top: 1px solid var(--glass-border-subtle) !important;
-}
-
 .wghub-main,
 .wghub-content {
   background: transparent !important;
