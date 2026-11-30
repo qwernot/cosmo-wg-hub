@@ -39,7 +39,12 @@ function legacyCopy(text: string): boolean {
   ta.style.padding = '0'
   ta.style.border = 'none'
   ta.style.opacity = '0'
-  document.body.appendChild(ta)
+  // 若当前处于 Element Plus 弹窗/抽屉内，挂到弹窗容器内部以避免 focus-trap 抢走焦点导致复制失败
+  const host =
+    (document.activeElement instanceof HTMLElement &&
+      document.activeElement.closest('.el-dialog, .el-drawer')) ||
+    document.body
+  host.appendChild(ta)
 
   // 记下用户原本的选区，复制完还回去：这次点击不该顺手毁掉他在别处选中的内容
   const selection = document.getSelection()
@@ -47,6 +52,7 @@ function legacyCopy(text: string): boolean {
 
   let ok = false
   try {
+    ta.focus({ preventScroll: true })
     ta.select()
     ta.setSelectionRange(0, text.length)
     ok = document.execCommand('copy')
@@ -54,7 +60,7 @@ function legacyCopy(text: string): boolean {
     ok = false
   }
 
-  document.body.removeChild(ta)
+  host.removeChild(ta)
   if (prevRange && selection) {
     selection.removeAllRanges()
     selection.addRange(prevRange)

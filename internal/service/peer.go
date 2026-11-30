@@ -3,16 +3,18 @@ package service
 import (
 	"context"
 	"fmt"
+	"io"
 	"net"
+	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"wghub/internal/model"
 	"wghub/internal/wgback"
 	"wghub/internal/wgconf"
 	"wghub/internal/wgkey"
-	"sync"
 )
 
 // ListPeers 返回节点列表（interfaceID<=0 表示全部）。敏感字段默认不下发。
@@ -789,9 +791,68 @@ func cachedLocalIPv4() string {
 // 为什么不能一律用设置值：此前就是这么做的，于是第二条连接监听 51821 时，
 // 它的二维码里仍写 51820 —— 握手包落到 wg0 上、公钥对不上，现象只有「一直连不上」，
 // 状态与日志里都看不出与端口有关（真机踩到过）。
+var publicIPv4Cache struct {
+	sync.Mutex
+	at  time.Time
+	val string
+}
+
+// cachedPublicIPv4 探测本机公网 IPv4（适配阿里云/腾讯云/AWS 等弹性公网 IP 1:1 NAT 环境），结果缓存 10 分钟。
+func cachedPublicIPv4() string {
+	publicIPv4Cache.Lock()
+	defer publicIPv4Cache.Unlock()
+	if !publicIPv4Cache.at.IsZero() && time.Since(publicIPv4Cache.at) < localIPv4TTL {
+		return publicIPv4Cache.val
+	}
+	v := detectPublicIPv4()
+	publicIPv4Cache.at, publicIPv4Cache.val = time.Now(), v
+	return v
+}
+
+func detectPublicIPv4() string {
+	client := &http.Client{Timeout: 2 * time.Second}
+	urls := []string{
+		"https://4.ipw.cn",
+		"https://myip.ipip.net/ip",
+		"https://api.ipify.org",
+		"http://members.3322.org/dyndns/getip",
+	}
+	for _, u := range urls {
+		req, err := http.NewRequest(http.MethodGet, u, nil)
+		if err != nil {
+			continue
+		}
+		req.Header.Set("User-Agent", "Cosmo-WG-Hub")
+		resp, err := client.Do(req)
+		if err != nil {
+			continue
+		}
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 256))
+		_ = resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			continue
+		}
+		cand := strings.TrimSpace(string(body))
+		ip := net.ParseIP(cand)
+		if ip == nil {
+			continue
+		}
+		ip4 := ip.To4()
+		if ip4 == nil || ip4.IsPrivate() || ip4.IsLoopback() || ip4.IsLinkLocalUnicast() {
+			continue
+		}
+		return ip4.String()
+	}
+	return ""
+}
+
 func (s *Service) serverEndpoint(ctx context.Context, it *model.Interface) (string, string) {
 	if v := s.Store.GetSetting(ctx, "server_endpoint", ""); v != "" {
 		return endpointForInterface(v, it.ListenPort), ""
+	}
+	if pub := cachedPublicIPv4(); pub != "" {
+		return endpointForInterface(pub, it.ListenPort),
+			"当前 Endpoint 使用自动探测的公网 IP，如需改用固定域名可在「系统设置」中配置"
 	}
 	ip := cachedLocalIPv4()
 	if ip == "" {

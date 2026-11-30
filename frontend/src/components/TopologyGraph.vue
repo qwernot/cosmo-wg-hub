@@ -217,6 +217,7 @@ import { VNetworkGraph } from 'v-network-graph'
 import { api } from '@/api/client'
 import type { TopologyGraph, TopologyNode } from '@/api/types'
 import { useBreakpoint } from '@/composables/useBreakpoint'
+import { copyText } from '@/utils/clipboard'
 
 const { isMobile } = useBreakpoint()
 const router = useRouter()
@@ -747,12 +748,13 @@ function jumpTo(n: TopologyNode): void {
   void router.push({ name: 'settings' })
 }
 
-function copy(text: string, what: string): void {
+async function copy(text: string, what: string): Promise<void> {
   menu.value = null
-  navigator.clipboard
-    ?.writeText(text)
-    .then(() => ElMessage.success(`${what}已复制`))
-    .catch(() => ElMessage.warning('复制失败，请手动选择'))
+  if (await copyText(text)) {
+    ElMessage.success(`${what}已复制`)
+    return
+  }
+  ElMessage.warning('复制失败，请手动选择')
 }
 
 function menuFor(n: TopologyNode): { text: string; icon: object; act: () => void }[] {

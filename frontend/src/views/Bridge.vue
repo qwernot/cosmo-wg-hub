@@ -192,6 +192,7 @@
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { api } from '@/api/client'
+import { copyText as copyToClipboard } from '@/utils/clipboard'
 
 const activeTab = ref('hub')
 const hubs = ref<any[]>([])
@@ -300,12 +301,11 @@ async function submitImport() {
 }
 
 async function copyText(txt: string) {
-  try {
-    await navigator.clipboard.writeText(txt)
+  if (await copyToClipboard(txt)) {
     ElMessage.success('已复制到剪贴板')
-  } catch {
-    ElMessage.warning('复制失败，请手动选中复制')
+    return
   }
+  ElMessage.warning('复制失败，请手动选中复制')
 }
 
 onMounted(loadHubs)
