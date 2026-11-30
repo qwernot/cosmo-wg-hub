@@ -234,10 +234,6 @@
             <el-table-column label="登录账号" min-width="250">
               <template #default="{ row }">
                 <span>{{ row.username }}</span>
-                <!-- 系统账号的账号名由系统 UID 生成（nas:<uid>），身份来自系统账号本身 -->
-                <el-tag v-if="row.trim_uid" size="small" type="info" effect="plain" style="margin-left: 6px">
-                  系统账号
-                </el-tag>
               </template>
             </el-table-column>
             <el-table-column label="权限" width="120">
@@ -272,12 +268,9 @@
                 <el-button v-else link type="primary" @click="toggleUser(row)">
                   {{ row.status === 1 ? '停用' : '启用' }}
                 </el-button>
-                <el-button v-if="!row.trim_uid" link type="primary" @click="resetPassword(row)">
+                <el-button link type="primary" @click="resetPassword(row)">
                   重置密码
                 </el-button>
-                <el-tooltip v-else content="系统账号的登录由系统身份决定，没有本应用口令可以重置">
-                  <span class="wghub-hint">无本应用密码</span>
-                </el-tooltip>
                 <el-button v-if="!row.totp_enabled" link type="primary" @click="openAdminTOTP(row)">
                   开启二次验证
                 </el-button>
@@ -307,10 +300,6 @@
               <span class="wghub-kv-key">状态</span>
               <span class="wghub-kv-val">{{ row.status === 1 ? '可登录' : '已停用' }}</span>
             </div>
-            <div v-if="row.trim_uid" class="wghub-kv">
-              <span class="wghub-kv-key">来源</span>
-              <span class="wghub-kv-val">系统账号（UID {{ row.trim_uid }}），登录由系统身份决定</span>
-            </div>
             <div class="wghub-kv">
               <span class="wghub-kv-key">二次验证</span>
               <span class="wghub-kv-val">{{ row.totp_enabled ? '已开启' : '未开启' }}</span>
@@ -324,8 +313,7 @@
               <el-button v-else size="small" @click="toggleUser(row)">
                 {{ row.status === 1 ? '停用' : '启用' }}
               </el-button>
-              <el-button v-if="!row.trim_uid" size="small" @click="resetPassword(row)">重置密码</el-button>
-              <span v-else class="wghub-hint">系统账号无本应用密码</span>
+              <el-button size="small" @click="resetPassword(row)">重置密码</el-button>
               <el-button v-if="!row.totp_enabled" size="small" @click="openAdminTOTP(row)">
                 开启二次验证
               </el-button>
@@ -597,7 +585,7 @@
         <div class="wghub-card">
           <h3 style="margin-top: 0">WG-Hub 组网控制台</h3>
           <p class="wghub-about-text">
-            这是一个运行在本机 上的 WireGuard 管理工具。你不需要记住任何命令，只要在界面上点几下，
+            这是一个运行在本机上的 Cosmo WG-Hub 独立管理平台。你不需要记住任何命令，只要在界面上点几下，
             就能让手机、笔记本在外网安全地连回家里，或把两处网络连成一张网。
           </p>
 

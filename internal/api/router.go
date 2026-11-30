@@ -252,10 +252,11 @@ func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("X-Frame-Options", "SAMEORIGIN")
 		h.Set("Referrer-Policy", "same-origin")
 		h.Set("Content-Security-Policy",
 			"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "+
-				"script-src 'self'; connect-src 'self' ws: wss:; font-src 'self' data:")
+				"script-src 'self'; connect-src 'self' ws: wss:; font-src 'self' data:; frame-ancestors 'self'")
 		next.ServeHTTP(w, r)
 	})
 }

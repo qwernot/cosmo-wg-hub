@@ -278,8 +278,8 @@
           style="margin-bottom: 12px"
         >
           <template #title>
-            本应用不会修改 NAS 自身的网络设置：不碰系统上网路线、不碰 DNS、不碰防火墙，
-            也不会接管不是自己创建的网卡。FN Connect、Docker 等系统功能不受影响。
+            本应用不会修改本机原有的网络设置：不碰系统默认上网路线、不碰系统 DNS、不覆盖已有防火墙，
+            也不会接管非本应用创建的网卡。Docker、SSH、内网穿透等宿主机服务不受影响。
           </template>
         </el-alert>
 

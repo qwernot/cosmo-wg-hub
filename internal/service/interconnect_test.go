@@ -53,12 +53,12 @@ func TestInterconnectRoundTrip(t *testing.T) {
 	svcA, stA := newTestEnv(t)
 	svcB, _ := newTestEnv(t)
 
-	// A：生成邀请（对端内网 192.168.2.0/24，本机暴露 192.168.1.0/24）
+	// A：生成邀请（对端内网 10.199.2.0/24，本机暴露 10.199.1.0/24；避开常见 192.168.1.0/24 防止与宿主机真实内网冲突）
 	created, err := svcA.CreateInterconnect(ctx, service.InterconnectInput{
 		PeerName:        "nas-b",
-		PeerLANSubnets:  []string{"192.168.2.0/24", "192.168.2.0/24"},
+		PeerLANSubnets:  []string{"10.199.2.0/24", "10.199.2.0/24"},
 		PeerEndpoint:    "b.example.com:51820",
-		LocalLANSubnets: []string{"192.168.1.0/24"},
+		LocalLANSubnets: []string{"10.199.1.0/24"},
 	}, actor)
 	if err != nil {
 		t.Fatal(err)
@@ -122,10 +122,10 @@ func TestInterconnectRoundTrip(t *testing.T) {
 		t.Fatalf("站点互联要用 client 路由方式（走本应用自己的策略路由表）：%s", ifaceA.RouteTable)
 	}
 	peersA := mustPeers(t, svcA, ifaceA.ID)
-	if got := peersA[0].AllowedIPs; len(got) != 2 || got[0] != created.PeerTunnelAddress+"/32" || got[1] != "192.168.2.0/24" {
+	if got := peersA[0].AllowedIPs; len(got) != 2 || got[0] != created.PeerTunnelAddress+"/32" || got[1] != "10.199.2.0/24" {
 		t.Fatalf("A 的对端准入地址应为对端隧道地址+对端内网：%v", got)
 	}
-	if got := peersA[0].ClientAllowedIPs; len(got) != 1 || got[0] != "192.168.1.0/24" {
+	if got := peersA[0].ClientAllowedIPs; len(got) != 1 || got[0] != "10.199.1.0/24" {
 		t.Fatalf("A 给对端的通行范围应为本机暴露的网段：%v", got)
 	}
 	if peersA[0].PresharedKey != created.Invite.Peer.PresharedKey {
@@ -163,7 +163,7 @@ func TestInterconnectRoundTrip(t *testing.T) {
 	if peersB[0].PublicKey != created.Invite.Site.PublicKey {
 		t.Fatal("B 的对端条目应当记 A 的公钥")
 	}
-	if got := peersB[0].AllowedIPs; len(got) != 2 || got[0] != myAddr+"/32" || got[1] != "192.168.1.0/24" {
+	if got := peersB[0].AllowedIPs; len(got) != 2 || got[0] != myAddr+"/32" || got[1] != "10.199.1.0/24" {
 		t.Fatalf("B 的对端准入地址应为 A 的隧道地址+A 内网：%v", got)
 	}
 	// 这条断言是本次事故的回归：导入侧必须拿到与邀请一致的口令，

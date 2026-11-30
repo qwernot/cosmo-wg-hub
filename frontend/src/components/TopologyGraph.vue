@@ -1121,7 +1121,7 @@ onBeforeUnmount(() => {
   width: 100%;
 }
 
-   这段样式在运行时注入（见 onMounted 里的 FLOW_CSS）：属性选择器里带 # 会让 SFC 的 CSS 解析器报错，
+/* 这段样式在运行时注入（见 onMounted 里的 FLOW_CSS）：属性选择器里带 # 会让 SFC 的 CSS 解析器报错 */
 
 .wghub-vng {
   width: 100%;

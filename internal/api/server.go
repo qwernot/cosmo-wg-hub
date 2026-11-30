@@ -85,15 +85,30 @@ func userOf(r *http.Request) *model.User {
 	return nil
 }
 
-func clientIP(r *http.Request) string {
-	if v := r.Header.Get("X-Real-IP"); v != "" {
-		return v
+func isTrustedProxy(remoteAddr string) bool {
+	host, _, err := net.SplitHostPort(remoteAddr)
+	if err != nil {
+		host = remoteAddr
 	}
-	if v := r.Header.Get("X-Forwarded-For"); v != "" {
-		if i := strings.Index(v, ","); i > 0 {
-			return strings.TrimSpace(v[:i])
+	ip := net.ParseIP(strings.Trim(host, "[]"))
+	if ip == nil {
+		return false
+	}
+	return ip.IsLoopback() || ip.IsPrivate()
+}
+
+func clientIP(r *http.Request) string {
+	// 仅在直连来源是本机或内网反代时信任转发头，避免公网客户端伪造 X-Forwarded-For 绕过限流。
+	if isTrustedProxy(r.RemoteAddr) {
+		if v := strings.TrimSpace(r.Header.Get("X-Real-IP")); v != "" {
+			return v
 		}
-		return strings.TrimSpace(v)
+		if v := r.Header.Get("X-Forwarded-For"); v != "" {
+			if i := strings.Index(v, ","); i > 0 {
+				return strings.TrimSpace(v[:i])
+			}
+			return strings.TrimSpace(v)
+		}
 	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
@@ -167,9 +182,20 @@ func (s *Server) loginBlocked(key string) bool {
 func (s *Server) recordLoginFail(key string) {
 	s.loginMu.Lock()
 	defer s.loginMu.Unlock()
+	now := time.Now()
+	if len(s.loginFails) > 1024 {
+		for k, v := range s.loginFails {
+			if now.After(v.until) {
+				delete(s.loginFails, k)
+			}
+		}
+	}
 	f := s.loginFails[key]
+	if now.After(f.until) {
+		f.count = 0
+	}
 	f.count++
-	f.until = time.Now().Add(5 * time.Minute)
+	f.until = now.Add(5 * time.Minute)
 	s.loginFails[key] = f
 }
 

@@ -94,11 +94,7 @@
               <el-dropdown-menu>
                 <el-dropdown-item disabled>{{ myName }}（{{ roleLabel }}）</el-dropdown-item>
                 <el-dropdown-item command="help" divided>配置说明大全</el-dropdown-item>
-                <!--
-                  系统账号（trim_uid > 0）在本应用里没有口令可改：它不是用密码登录的，
-                  身份由系统侧校验。给它一个「修改密码」只会让人以为自己漏设过密码。
-                -->
-                <el-dropdown-item v-if="!isGatewayAccount" command="password">修改密码</el-dropdown-item>
+                <el-dropdown-item command="password">修改密码</el-dropdown-item>
                 <el-dropdown-item command="totp">
                   二次验证
                   <el-tag
@@ -111,15 +107,8 @@
                     已开启
                   </el-tag>
                 </el-dropdown-item>
-                <!--
-                  能不能退出，看的是**这次身份是怎么来的**（session = 本应用会话，gateway = 系统身份），
-                  而不是「从哪个入口进来的」。早先按通道判断，导致从系统桌面进来的账号密码会话也退不了登录
-                  （真实故障：用户升级后发现退不出去）。
-                -->
-                <!-- 每次进入都有会话（系统身份要先在登录页换一次会话），所以退出登录永远有效 -->
                 <el-dropdown-item command="logout" divided>
                   退出登录
-                  <span v-if="session.identity === 'gateway'" class="wghub-hint">（系统账号会话）</span>
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -170,7 +159,7 @@
     <el-drawer v-model="navVisible" direction="ltr" size="240px" :with-header="false">
       <div class="wghub-brand" style="border: none">
         <el-icon :size="18"><Connection /></el-icon>
-        <span>WireGuard 管理工具</span>
+        <span>Cosmo WG-Hub</span>
       </div>
       <el-menu :default-active="route.name as string" class="wghub-menu" @select="onMenuSelect">
         <el-menu-item v-for="n in navs" :key="n.name" :index="n.name">
@@ -340,7 +329,7 @@ async function quickRepair() {
     repairing.value = false
   }
 }
-const title = computed(() => titles[route.name as string] || 'WireGuard 管理工具')
+const title = computed(() => titles[route.name as string] || 'Cosmo WG-Hub')
 const roleLabel = computed(
   () => ({ admin: '管理员', operator: '运维', viewer: '只读' })[session.user?.role || 'viewer'],
 )
@@ -431,13 +420,6 @@ onUnmounted(() => {
   stopHealth()
   window.removeEventListener('keydown', onHotkey)
 })
-
-/**
- * 当前是不是「系统账号」：它没有本应用口令（后端存的是格式非法的占位值）。
- * 用于把「修改密码」这类本地口令操作收起来 —— 菜单里出现一个做不到的入口，
- * 比没有这个入口更让人困惑。
- */
-const isGatewayAccount = computed(() => !!session.user?.trim_uid)
 
 async function onCommand(cmd: string) {
   if (cmd === 'help') {

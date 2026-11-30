@@ -408,7 +408,7 @@ func judgeInspect(f inspectFacts) []InspectItem {
 			stray = append(stray, "dev="+d.Dev)
 		}
 		if len(stray) > 0 || !n.Healthy {
-			detail := fmt.Sprintf("系统默认路由指向了本应用的连接（%s），宿主网络 / 应用市场可能已受影响。", strings.Join(stray, "、"))
+			detail := fmt.Sprintf("系统默认路由指向了本应用的连接（%s），宿主机正常上网可能已受影响。", strings.Join(stray, "、"))
 			if len(stray) == 0 {
 				detail = strings.Join(n.Messages, "；")
 				if detail == "" {

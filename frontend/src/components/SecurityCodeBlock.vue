@@ -59,7 +59,7 @@ function selectCode() {
  */
 function download() {
   const text = [
-    'WireGuard 管理工具 · 应急安全码',
+    'Cosmo WG-Hub · 应急安全码',
     '',
     grouped.value,
     '',

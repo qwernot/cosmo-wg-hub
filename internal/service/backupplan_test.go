@@ -202,16 +202,15 @@ func TestBackupPlanTargetValidation(t *testing.T) {
 	if err := service.CheckTargetPolicy(filepath.Join(own, "sub"), env, true); err == nil {
 		t.Fatal("应用自己数据目录的子目录仍应被拒绝")
 	}
-	// 不在授权清单里：要拒绝，并把可选范围说出来
+	// 不在允许目录清单里：要拒绝，并把可选范围说出来
 	if err := service.CheckTargetPolicy(filepath.Join(t.TempDir(), "backup"), env, false); err == nil ||
-		!strings.Contains(err.Error(), "已授权") {
+		!strings.Contains(err.Error(), "允许的备份目录") {
 		t.Fatalf("未授权的目录应当被拒绝并说明可选范围，实际：%v", err)
 	}
-	// 一个授权目录都没有：这是用户第一次进来时最常见的样子，必须告诉他去哪儿授权
+	// 独立版未限制 WGHUB_BACKUP_DIRS 时：允许任意不在应用数据目录内的绝对路径
 	noAuth := service.BackupPlanEnv{OwnDir: own}
-	if err := service.CheckTargetPolicy(filepath.Join(auth, "backup"), noAuth, false); err == nil ||
-		!strings.Contains(err.Error(), "授权") {
-		t.Fatalf("没有授权目录时应当提示到系统里授权，实际：%v", err)
+	if err := service.CheckTargetPolicy(filepath.Join(auth, "backup"), noAuth, false); err != nil {
+		t.Fatalf("未配置白名单限制时，允许外部绝对路径应当放行，实际：%v", err)
 	}
 	// 政策之外还要真写一次探针：授权目录里的子目录不必先去文件管理里建，校验时会建出来
 	sub := filepath.Join(auth, "wg-hub-backup")

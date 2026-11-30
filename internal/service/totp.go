@@ -21,7 +21,7 @@ const (
 	// totpSkew 允许的时间步漂移（±1 步 = ±30 秒），容纳手机与 NAS 的时钟误差。
 	totpSkew = 1
 	// totpIssuer 是显示在验证器 App 里的服务名。
-	totpIssuer = "WireGuard 管理工具"
+	totpIssuer = "Cosmo WG-Hub"
 	// trustedDeviceTTL 是「信任本设备」的有效期。
 	//
 	// 30 天是常见的折中点：太短则「信任」形同虚设、每次都要掏手机；

@@ -296,7 +296,7 @@ func CheckBackupTarget(dir string, env BackupPlanEnv, allowOwn bool) error {
 		}
 	}
 	// 探针：写一个临时文件再删掉。这是唯一能同时覆盖「权限」与「挂载是否真的可写」的办法。
-	probe := filepath.Join(clean, ".fnwg-write-probe")
+	probe := filepath.Join(clean, ".wghub-write-probe")
 	if err := os.WriteFile(probe, []byte("probe"), 0o600); err != nil {
 		return fmt.Errorf("目标目录不可写：%v", err)
 	}

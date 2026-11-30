@@ -84,7 +84,7 @@ func TestJudgeInspectAllGood(t *testing.T) {
 	// 每一项都必须有一条结论（含通过）：少一条就意味着那项检查根本没跑，
 	// 而报告看起来仍然「全部通过」—— 这正是最危险的失败方式。
 	for _, key := range []string{
-		"agent", "kernel", "apply", "net", "gateway", "iface-down", "nat", "isolate",
+		"agent", "kernel", "apply", "net", "iface-down", "nat", "isolate",
 		"access", "foreign", "dns", "endpoint", "notify", "backup",
 	} {
 		it, ok := itemOf(items, key)
@@ -144,12 +144,6 @@ func TestJudgeInspectProblems(t *testing.T) {
 			},
 			key:   "net",
 			level: InspectError,
-		},
-		{
-			name:   "桌面入口没就绪",
-			break_: func(f *inspectFacts) { f.Gateway.Ready = false; f.Gateway.Detail = "socket 在但没人监听" },
-			key:    "gateway",
-			level:  InspectError,
 		},
 		{
 			name:   "已启用的连接没工作",
