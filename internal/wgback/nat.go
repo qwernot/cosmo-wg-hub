@@ -1123,6 +1123,55 @@ func (b *linuxBackend) rulesPresent(plan NATPlan) bool {
 			return false
 		}
 	}
+	// 当存在 policy=drop 的系统 FORWARD 链（典型如 Docker）时，确认系统链里确实有本应用的放行规则；
+	// 这样既能保证升级后立即补齐规则，也能在 Docker 重启重建 FORWARD 链后自动自愈。
+	if plan.Enable || len(plan.RelayDevs) > 0 {
+		if !b.systemForwardRulesPresent() {
+			return false
+		}
+	}
+	return true
+}
+
+func (b *linuxBackend) systemForwardRulesPresent() bool {
+	c, err := nftConn()
+	if err != nil {
+		return true
+	}
+	tables, err := c.ListTables()
+	if err != nil {
+		return true
+	}
+	for _, t := range tables {
+		if t.Family != nftables.TableFamilyIPv4 && t.Family != nftables.TableFamilyINet {
+			continue
+		}
+		ch, err := c.ListChain(t, "FORWARD")
+		if err != nil || ch == nil {
+			continue
+		}
+		if ch.Hooknum == nil || *ch.Hooknum != *nftables.ChainHookForward {
+			continue
+		}
+		if ch.Policy == nil || *ch.Policy != nftables.ChainPolicyDrop {
+			continue
+		}
+		ch.Table = t
+		rules, err := c.GetRules(t, ch)
+		if err != nil {
+			return false
+		}
+		found := false
+		for _, r := range rules {
+			if bytes.Equal(r.UserData, natMarker) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+	}
 	return true
 }
 
