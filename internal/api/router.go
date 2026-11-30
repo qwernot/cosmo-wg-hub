@@ -44,6 +44,8 @@ func (s *Server) mountAPI(r chi.Router) {
 	r.Post("/auth/login/totp", s.handleLoginTOTP)
 	// 应急登录：用安全码进入，所有常规途径都失效时的最后入口
 	r.Post("/auth/emergency", s.handleEmergencyLogin)
+	// 云端桥接 Spoke 自动路由同步（使用节点共享的 PresharedKey HMAC 验签，走隧道内网拉取）
+	r.Get("/bridge/routes", s.handleBridgeRoutes)
 
 	// 需要登录
 	r.Group(func(r chi.Router) {

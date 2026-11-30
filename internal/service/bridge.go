@@ -66,6 +66,7 @@ type BridgeInvite struct {
 		Endpoint      string `json:"endpoint"`
 		TunnelSubnet  string `json:"tunnel_subnet"`
 		TunnelAddress string `json:"tunnel_address"`
+		SyncURL       string `json:"sync_url,omitempty"`
 	} `json:"hub"`
 	Spoke struct {
 		Name             string   `json:"name"`
@@ -320,6 +321,13 @@ func (s *Service) GetBridgeSpokeInvite(ctx context.Context, peerID int64, a Acto
 	inv.Hub.Endpoint = ep
 	inv.Hub.TunnelSubnet = tunnelSubnet
 	inv.Hub.TunnelAddress = tunnelAddr
+	if gw := hostIP(tunnelAddr); gw != "" {
+		port := s.WebPort
+		if port <= 0 {
+			port = 9090
+		}
+		inv.Hub.SyncURL = fmt.Sprintf("http://%s:%d", gw, port)
+	}
 	inv.Spoke.Name = p.Name
 	inv.Spoke.PrivateKey = p.ClientPrivateKey
 	inv.Spoke.PresharedKey = p.PresharedKey
@@ -417,6 +425,9 @@ func (s *Service) ImportBridgeInvite(ctx context.Context, in BridgeImportInput, 
 					if err := s.Store.UpdatePeer(ctx, &p); err != nil {
 						return nil, err
 					}
+					if strings.TrimSpace(inv.Hub.SyncURL) != "" {
+						_ = s.Store.SetSetting(ctx, bridgeSyncURLKey(p.ID), strings.TrimSpace(inv.Hub.SyncURL))
+					}
 					if s.Core != nil {
 						_, _ = s.Core.Reconcile(ctx)
 					}
@@ -484,6 +495,9 @@ func (s *Service) ImportBridgeInvite(ctx context.Context, in BridgeImportInput, 
 	if err != nil {
 		_ = s.DeleteInterface(ctx, it.ID, a)
 		return nil, err
+	}
+	if strings.TrimSpace(inv.Hub.SyncURL) != "" {
+		_ = s.Store.SetSetting(ctx, bridgeSyncURLKey(p.ID), strings.TrimSpace(inv.Hub.SyncURL))
 	}
 
 	return &BridgeImported{

@@ -48,7 +48,7 @@ func main() {
 		case "version", "-v", "--version":
 			v := buildVersion
 			if v == "" {
-				v = "1.1.5"
+				v = "1.1.6"
 			}
 			fmt.Println("wghub", v)
 			return
@@ -139,16 +139,18 @@ func main() {
 
 	localCore := core.NewLocal(engine)
 	svc := service.New(st, localCore, logger, cfg.Version)
+	svc.WebPort = cfg.Port
 	engine.SetInspector(svc)
 	service.SetAssetsNotifier(func(ctx context.Context, ev notify.Event) {
 		engine.Notifier().Notify(ctx, ev)
 	})
 
-	// 启动后台核心循环：WireGuard 收敛引擎、状态缓存、流量统计、DDNS 定时调度
+	// 启动后台核心循环：WireGuard 收敛引擎、状态缓存、流量统计、DDNS 定时调度、云端桥接自动同步路由
 	go engine.Run(ctx)
 	go svc.Cache.Run(ctx, 2*time.Second)
 	traffic.New(st, engine.Status, logger).Start(ctx)
 	svc.DDNS.Start(ctx)
+	svc.StartBridgeSync(ctx)
 
 	assets, err := webui.FS()
 	if err != nil {

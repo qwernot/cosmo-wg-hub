@@ -84,7 +84,7 @@
       <el-tab-pane label="接入云端桥接中心（纯内网节点 / 客户端）" name="spoke">
         <el-card shadow="never" class="hub-card">
           <el-alert
-            title="适用场景：本机位于纯内网（无公网 IP）。将云端桥接中心生成的「邀请 JSON」粘贴到下方并导入，本机将自动发起保活连接（Keepalive=25s）并开启内网转发。后续云端新增其他内网节点时，重新粘贴最新邀请导入即可原地同步路由，不会重复建接口。"
+            title="适用场景：本机位于纯内网（无公网 IP）。将云端桥接中心生成的「邀请 JSON」粘贴到下方并导入，本机将自动发起保活连接（Keepalive=25s）并开启内网转发。后续云端新增或删减其他内网节点时，本机会每 30 秒通过隧道自动同步最新路由，无需手动重新导入！"
             type="info"
             :closable="false"
             show-icon

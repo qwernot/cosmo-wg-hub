@@ -75,3 +75,14 @@ func (s *Server) handleImportBridgeInvite(w http.ResponseWriter, r *http.Request
 	}
 	writeJSON(w, http.StatusOK, res)
 }
+
+func (s *Server) handleBridgeRoutes(w http.ResponseWriter, r *http.Request) {
+	pub := r.URL.Query().Get("pub")
+	sig := r.URL.Query().Get("sig")
+	routes, err := s.svc.BridgeRoutesForSpoke(r.Context(), pub, sig)
+	if err != nil {
+		writeErr(w, http.StatusForbidden, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"allowed_ips": routes})
+}

@@ -37,6 +37,7 @@ type Service struct {
 	Cache   *StatusCache
 	Log     *slog.Logger
 	Version  string
+	WebPort  int
 	DDNS     *DDNSManager
 	notifier *notify.Sender
 
