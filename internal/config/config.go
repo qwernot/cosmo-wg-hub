@@ -27,7 +27,7 @@ type Config struct {
 func Load(args []string) *Config {
 	defaultData := envOr("WGHUB_DATA_DIR", "/var/lib/wghub")
 	c := &Config{
-		Version:  "1.1.2",
+		Version:  "1.1.3",
 		Port:     envInt("WGHUB_PORT", 9090),
 		Bind:     envOr("WGHUB_BIND", "0.0.0.0"),
 		DataDir:  defaultData,

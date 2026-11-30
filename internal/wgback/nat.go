@@ -623,8 +623,8 @@ func (b *linuxBackend) ensureNATTableLocked(plan NATPlan) error {
 	if err := c.Flush(); err != nil {
 		return fmt.Errorf("下发转发规则失败: %w", err)
 	}
-	if !plan.Enable {
-		// 只下发了隔离规则（或站点间改写）：系统转发链的兜底放行是为「设备访问内网」准备的，
+	if !plan.Enable && len(plan.RelayDevs) == 0 {
+		// 只下发了隔离规则（或站点间改写）：系统转发链的兜底放行是为「设备访问内网」或「云端桥接中继」准备的，
 		// 这里既不需要，往里插放行规则还会削弱隔离的语义。
 		return nil
 	}
@@ -892,6 +892,20 @@ func (b *linuxBackend) ensureSystemForwardLocked(c *nftables.Conn, plan NATPlan)
 					UserData: natMarker,
 				})
 			}
+			added = true
+		}
+		// 云端桥接中继：同接口进出（如 wg0 -> wg0）必须在 policy=drop 的系统 FORWARD 链（典型如 Docker）中显式放行，
+		// 否则仅在 wg-hub 专用表里 accept 仍会被 Docker 的 FORWARD 链丢弃。
+		for _, dev := range plan.RelayDevs {
+			ex := matchIIfName(dev)
+			ex = append(ex, matchOifName(dev)...)
+			ex = append(ex, &expr.Verdict{Kind: expr.VerdictAccept})
+			c.InsertRule(&nftables.Rule{
+				Table:    t,
+				Chain:    ch,
+				Exprs:    ex,
+				UserData: natMarker,
+			})
 			added = true
 		}
 	}
