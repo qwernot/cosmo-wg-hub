@@ -387,7 +387,12 @@ func (s *Service) ImportBridgeInvite(ctx context.Context, in BridgeImportInput, 
 		seen[c] = true
 		allowed = append(allowed, c)
 	}
-	addCIDR(hostIP(inv.Hub.TunnelAddress) + "/32")
+	// 放行整个桥接隧道网段（如 10.235.0.0/24），确保后续新加入的手机/电脑客户端无需重新导入也能直接互通
+	if strings.TrimSpace(inv.Hub.TunnelSubnet) != "" {
+		addCIDR(inv.Hub.TunnelSubnet)
+	} else {
+		addCIDR(hostIP(inv.Hub.TunnelAddress) + "/32")
+	}
 	for _, sub := range inv.Spoke.RemoteLANSubnets {
 		addCIDR(sub)
 	}
@@ -524,12 +529,18 @@ func (s *Service) syncBridgeSpokeRoutes(ctx context.Context, hub *model.Interfac
 				routes = append(routes, c)
 			}
 		}
-		add(hubHost)
+		if tunnelSubnet != "" {
+			add(tunnelSubnet)
+		} else {
+			add(hubHost)
+		}
 		for _, other := range peers {
 			if other.ID == p.ID {
 				continue
 			}
-			add(peerTunnelIPs[other.ID])
+			if tunnelSubnet == "" {
+				add(peerTunnelIPs[other.ID])
+			}
 			for _, lan := range peerLANs[other.ID] {
 				add(lan)
 			}
