@@ -135,8 +135,8 @@
           <el-form-item label="连接备注名">
             <el-input v-model="manualForm.name" placeholder="例如：家里的 ROS" />
           </el-form-item>
-          <el-form-item v-if="!editingId" label="网卡名（留空自动分配）">
-            <el-input v-model="manualForm.interface_name" placeholder="例如 ros" />
+          <el-form-item label="虚拟网卡名（小写字母开头，如 ros、wg0）">
+            <el-input v-model="manualForm.interface_name" placeholder="留空自动分配，修改后自动重建网卡" />
           </el-form-item>
         </div>
         <div class="form-grid">

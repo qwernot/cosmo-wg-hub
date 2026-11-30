@@ -233,6 +233,17 @@
           @apply="applyScenario"
         />
 
+        <div v-if="!form.id" class="wghub-preset-summary">
+          <span>当前预设参数：</span>
+          <el-tag size="small" type="info" effect="plain">MTU {{ form.mtu }}</el-tag>
+          <el-tag size="small" :type="form.dns_mode === 'client' ? 'primary' : 'info'" effect="plain">
+            {{ form.dns_mode === 'client' ? `下发 DNS：${(form.dns || []).join(', ') || '无'}` : '不下发 DNS' }}
+          </el-tag>
+          <el-tag size="small" :type="form.route_table === 'client' ? 'success' : 'info'" effect="plain">
+            {{ form.route_table === 'client' ? '异地组网路由：开启' : '异地组网路由：关闭' }}
+          </el-tag>
+        </div>
+
         <el-alert
           v-if="!form.id"
           type="info"
@@ -838,3 +849,23 @@ onMounted(async () => {
 // 页面已挂载时再次从搜索跳过来（query 变化不会再触发 onMounted），需要单独监听
 watch(() => route.query.edit, () => openFromQuery())
 </script>
+
+<style scoped>
+.wghub-preset-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--el-fill-color-lighter);
+  font-size: 12.5px;
+  color: var(--el-text-color-secondary);
+}
+
+.wghub-preset-summary__label {
+  font-weight: 500;
+  color: var(--el-text-color-regular);
+}
+</style>

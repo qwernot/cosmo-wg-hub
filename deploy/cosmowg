@@ -143,13 +143,20 @@ case "$cmd" in
     release_base="${RELEASE_BASE:-https://github.com/qwernot/cosmo-wg-hub/releases/latest/download}"
     tmp_bin="/tmp/wghub-update.$$"
     info "正在从 GitHub Releases 下载最新版本 (linux-${arch})..."
-    if curl -fsSL --connect-timeout 15 --retry 2 "${release_base}/wghub-linux-${arch}" -o "$tmp_bin"; then
+    dl_ok=0
+    for prefix in "" "https://ghfast.top/" "https://gh-proxy.com/"; do
+      if curl -fsSL --connect-timeout 12 --retry 1 "${prefix}${release_base}/wghub-linux-${arch}" -o "$tmp_bin" 2>/dev/null; then
+        dl_ok=1
+        curl -fsSL --connect-timeout 10 "${prefix}${release_base}/cosmowg" -o /tmp/cosmowg-update.$$ 2>/dev/null && \
+          install -m 755 /tmp/cosmowg-update.$$ /usr/local/bin/cosmowg && rm -f /tmp/cosmowg-update.$$ || true
+        break
+      fi
+    done
+    if [[ "$dl_ok" -eq 1 ]]; then
       chmod +x "$tmp_bin"
       systemctl stop "$SERVICE_NAME" || true
       install -m 755 "$tmp_bin" "$BIN_PATH"
       rm -f "$tmp_bin"
-      curl -fsSL --connect-timeout 10 "${release_base}/cosmowg" -o /tmp/cosmowg-update.$$ 2>/dev/null && \
-        install -m 755 /tmp/cosmowg-update.$$ /usr/local/bin/cosmowg && rm -f /tmp/cosmowg-update.$$ || true
       systemctl start "$SERVICE_NAME"
       ok "更新完成，当前版本: $("$BIN_PATH" version)"
     else

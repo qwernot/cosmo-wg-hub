@@ -311,7 +311,7 @@ func judgeInspect(f inspectFacts) []InspectItem {
 			Key: "agent", Level: InspectError,
 			Title:  "后台服务未运行，当前修改不会生效",
 			Detail: detail,
-			Fix:    "到应用中心重启本应用；若重启后仍不恢复，请查看「运行记录」中的错误。",
+			Fix:    "执行 sudo cosmowg restart 重启服务；若重启后仍不恢复，请查看「运行记录」中的错误。",
 			To:     "logs",
 		})
 	} else {
@@ -353,7 +353,7 @@ func judgeInspect(f inspectFacts) []InspectItem {
 			Title:  "工作模式：兼容模式（用户态实现）",
 			Detail: "系统没有可用的内核加密网络模块，已自动改用用户态实现：连接照常工作，速度与资源占用略逊于标准模式。",
 			Fix: "一般无需处理。若系统的内核模块其实可用（执行 sudo modprobe wireguard 能成功），" +
-				"到应用中心把本应用停用再启用即可切回标准模式；切换会重建连接，会有一次短暂中断。",
+				"执行 sudo cosmowg restart 即可切回标准模式；切换会重建连接，会有一次短暂中断。",
 		})
 	default:
 		out = append(out, InspectItem{
@@ -624,15 +624,21 @@ func judgeInspect(f inspectFacts) []InspectItem {
 	}
 
 	if ov := f.Ov; ov != nil && f.OvErr == "" {
-		if ov.InterfaceCount > 0 && strings.TrimSpace(ov.ServerEndpoint) == "" {
+		serverIfaces := 0
+		for _, it := range ov.Interfaces {
+			if it.Kind != model.IfaceKindClient {
+				serverIfaces++
+			}
+		}
+		if serverIfaces > 0 && strings.TrimSpace(ov.ServerEndpoint) == "" {
 			out = append(out, InspectItem{
 				Key: "endpoint", Level: InspectWarning,
 				Title:  "还没有填写「对外访问地址」",
 				Detail: "手机在外网需要一个能连回家的地址，现在生成的二维码只在内网可用。",
-				Fix:    "到「系统设置 → 接入设置」填写家里的公网域名或 IP。",
+				Fix:    "到「系统设置 → 接入设置」或「DDNS 域名」填写公网域名或 IP。",
 				To:     "settings",
 			})
-		} else if ov.InterfaceCount > 0 {
+		} else if serverIfaces > 0 {
 			// 「已填写」不等于「每条连接都连得回来」：地址里写死端口时，
 			// 一个外部端口同一时刻只能转给一条连接，其余连接的二维码会指着同一个人家的门。
 			// 那正是「配了却连不上、状态里还看不出原因」的根源，这里必须说清而不是只报「已填写」。

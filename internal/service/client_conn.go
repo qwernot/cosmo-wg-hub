@@ -259,6 +259,21 @@ func (s *Service) UpdateClientConn(ctx context.Context, ifaceID int64, in Client
 		return nil, fmt.Errorf("未找到该客户端连接的对端配置")
 	}
 	p := peers[0]
+	if newName := strings.TrimSpace(in.InterfaceName); newName != "" && newName != it.Name {
+		if !ifaceNameRe.MatchString(newName) {
+			return nil, fmt.Errorf("网卡名称仅支持小写字母开头、2-15 位字母/数字/下划线/短横线（如 ros、wg-home）")
+		}
+		if existing, gerr := s.Store.GetInterfaceByName(ctx, newName); gerr == nil && existing != nil && existing.ID != it.ID {
+			return nil, fmt.Errorf("网卡名称「%s」已被其他连接占用", newName)
+		}
+		it.Name = newName
+	}
+	if strings.TrimSpace(in.PrivateKey) != "" {
+		if !wgkey.Validate(in.PrivateKey) {
+			return nil, fmt.Errorf("本机私钥格式无效")
+		}
+		it.PrivateKey = strings.TrimSpace(in.PrivateKey)
+	}
 	if len(in.LocalAddresses) > 0 {
 		it.Addresses = widenHostAddresses(in.LocalAddresses, in.AllowedIPs)
 	}
@@ -280,6 +295,12 @@ func (s *Service) UpdateClientConn(ctx context.Context, ifaceID int64, in Client
 			return nil, fmt.Errorf("对端服务端公钥格式无效")
 		}
 		p.PublicKey = strings.TrimSpace(in.ServerPublicKey)
+	}
+	if strings.TrimSpace(in.PresharedKey) != "" {
+		if !wgkey.Validate(in.PresharedKey) {
+			return nil, fmt.Errorf("预共享密钥格式无效")
+		}
+		p.PresharedKey = strings.TrimSpace(in.PresharedKey)
 	}
 	if strings.TrimSpace(in.Endpoint) != "" {
 		host, port := splitHostPort(in.Endpoint)
