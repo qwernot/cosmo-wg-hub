@@ -66,10 +66,13 @@
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="160" fixed="right">
+            <el-table-column label="操作" width="210" fixed="right">
               <template #default="{ row }">
                 <el-button link type="primary" size="small" :disabled="!row.has_managed_keys" @click="viewSpokeInvite(row.peer_id)">
-                  查看/导出邀请
+                  查看/导出配置
+                </el-button>
+                <el-button link type="danger" size="small" @click="deleteSpoke(row)">
+                  删除
                 </el-button>
               </template>
             </el-table-column>
@@ -177,9 +180,17 @@
             </div>
           </el-tab-pane>
           <el-tab-pane label="标准 wg-quick 配置（手机/电脑/路由器通用）" name="conf">
-            <el-input :model-value="inviteResult.peer_conf" type="textarea" :rows="12" readonly />
-            <div style="margin-top: 10px">
+            <div v-if="inviteQR" class="invite-qr-row">
+              <img :src="inviteQR" alt="WireGuard 二维码" class="invite-qr-img" />
+              <div class="invite-qr-tip">
+                <strong>手机 WireGuard App 扫码即连</strong>
+                <p>电脑 / 路由器可直接复制下方配置或下载 <code>.conf</code> 文件导入，连上云端桥接后即可访问所有已桥接的内网网段。</p>
+              </div>
+            </div>
+            <el-input :model-value="inviteResult.peer_conf" type="textarea" :rows="10" readonly />
+            <div style="margin-top: 10px; display: flex; gap: 8px">
               <el-button type="primary" @click="copyText(inviteResult.peer_conf)">复制 wg-quick 配置</el-button>
+              <el-button @click="downloadConf(inviteResult.spoke_name, inviteResult.peer_conf)">下载 .conf 文件</el-button>
             </div>
           </el-tab-pane>
         </el-tabs>
@@ -190,7 +201,8 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import QRCode from 'qrcode'
 import { api } from '@/api/client'
 import { copyText as copyToClipboard } from '@/utils/clipboard'
 
@@ -209,6 +221,7 @@ const spokeForm = ref({ name: '', lan_text: '', remark: '' })
 const inviteDialogVisible = ref(false)
 const inviteTab = ref('json')
 const inviteResult = ref<any>(null)
+const inviteQR = ref('')
 
 const importing = ref(false)
 const importForm = ref({ invite_json: '', interface_name: '', allow_lan: true })
@@ -242,6 +255,20 @@ function openAddSpoke(hub: any) {
   spokeDialogVisible.value = true
 }
 
+async function openInviteDialog(res: any, preferConf = false) {
+  inviteResult.value = res
+  inviteTab.value = preferConf ? 'conf' : 'json'
+  inviteQR.value = ''
+  inviteDialogVisible.value = true
+  if (res?.peer_conf) {
+    try {
+      inviteQR.value = await QRCode.toDataURL(res.peer_conf, { width: 176, margin: 1 })
+    } catch {
+      inviteQR.value = ''
+    }
+  }
+}
+
 async function submitAddSpoke() {
   if (!currentHub.value) return
   addingSpoke.value = true
@@ -256,9 +283,8 @@ async function submitAddSpoke() {
       remark: spokeForm.value.remark,
     })
     spokeDialogVisible.value = false
-    inviteResult.value = res
-    inviteTab.value = 'json'
-    inviteDialogVisible.value = true
+    // 没有内网网段时通常是手机/电脑客户端，直接切到 wg-quick + 二维码标签页更顺手
+    await openInviteDialog(res, lan_subnets.length === 0)
     ElMessage.success('节点已添加，所有同桥节点的互通路由已自动更新')
     await loadHubs()
   } catch (e: any) {
@@ -271,12 +297,36 @@ async function submitAddSpoke() {
 async function viewSpokeInvite(peerId: number) {
   try {
     const res = await api.get(`/bridge/spokes/${peerId}/invite`)
-    inviteResult.value = res
-    inviteTab.value = 'json'
-    inviteDialogVisible.value = true
+    await openInviteDialog(res, false)
   } catch (e: any) {
     ElMessage.error(e?.message || '获取邀请失败')
   }
+}
+
+async function deleteSpoke(row: any) {
+  try {
+    await ElMessageBox.confirm(`确认从桥接中心删除节点「${row.name}」？删除后该节点将立即断开。`, '删除节点', {
+      type: 'warning',
+    })
+    await api.del(`/peers/${row.peer_id}`)
+    ElMessage.success('已删除节点')
+    await loadHubs()
+  } catch (e: any) {
+    if (e !== 'cancel') ElMessage.error(e?.message || '删除失败')
+  }
+}
+
+function downloadConf(name: string, conf: string) {
+  const safe = (name || 'bridge-node').replace(/[^\w.-]+/g, '_')
+  const blob = new Blob([conf], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${safe}.conf`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
 }
 
 async function submitImport() {
@@ -312,6 +362,31 @@ onMounted(loadHubs)
 </script>
 
 <style scoped>
+.invite-qr-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--el-fill-color-lighter);
+}
+.invite-qr-img {
+  width: 148px;
+  height: 148px;
+  border-radius: 8px;
+  background: #fff;
+  padding: 6px;
+  flex-shrink: 0;
+}
+.invite-qr-tip {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.invite-qr-tip p {
+  margin: 6px 0 0;
+  opacity: 0.78;
+}
 .bridge-page {
   display: flex;
   flex-direction: column;

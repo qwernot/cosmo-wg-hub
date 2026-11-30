@@ -15,7 +15,7 @@ RUN go mod download
 COPY cmd/ ./cmd/
 COPY internal/ ./internal/
 COPY --from=frontend-builder /app/frontend/dist ./internal/webui/dist
-RUN CGO_ENABLED=0 go build -trimpath -tags embedui -ldflags "-s -w -X main.buildVersion=1.1.1" -o /wghub ./cmd/wghub
+RUN CGO_ENABLED=0 go build -trimpath -tags embedui -ldflags "-s -w -X main.buildVersion=1.1.2" -o /wghub ./cmd/wghub
 
 # Stage 3: Minimal runtime image
 FROM alpine:3.21

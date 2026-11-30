@@ -122,10 +122,11 @@ func (s *Service) ListBridgeHubs(ctx context.Context) ([]BridgeHubView, error) {
 		if !it.EnableRelay {
 			continue
 		}
-		peers, err := s.ListPeers(ctx, it.ID)
+		peers, err := s.Store.ListPeers(ctx, it.ID)
 		if err != nil {
 			continue
 		}
+		s.Cache.EnrichPeers(peers)
 		tunnelSubnet := ""
 		if len(it.Addresses) > 0 {
 			tunnelSubnet = subnetOf(it.Addresses[0])
