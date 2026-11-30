@@ -302,6 +302,13 @@ body {
   margin-top: 16px;
 }
 
+/* Grid 网格容器内部由 gap 控制间距，清除卡片自身上下 margin 避免首卡比同行其余卡片高出一截 */
+.wghub-grid > .wghub-card,
+.wghub-card-grid > .wghub-card {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
 /* 顶部视图切换器（如总览 / 网络拓扑）与下方卡片保持舒适间距 */
 .wghub-page-tabs {
   margin-bottom: 16px !important;
