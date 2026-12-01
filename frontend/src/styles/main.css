@@ -4,7 +4,6 @@
   --wghub-border: #e4e7ed;
   --wghub-radius: 12px;
   --wghub-header-h: 52px;
-  --wghub-bottom-nav-h: 56px;
 }
 
 html.dark {
@@ -638,40 +637,6 @@ body {
     justify-content: center;
     flex-wrap: wrap;
     row-gap: 6px;
-  }
-
-  /* 移动端底部导航 */
-  .wghub-bottom-nav {
-    flex: 0 0 auto;
-    display: flex;
-    border-top: 1px solid var(--wghub-border);
-    background: var(--wghub-card);
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  .wghub-bottom-nav-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    height: var(--wghub-bottom-nav-h);
-    font-size: 11px;
-    color: var(--el-text-color-secondary);
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: inherit;
-    padding: 0;
-  }
-
-  .wghub-bottom-nav-item.active {
-    color: var(--el-color-primary);
-  }
-
-  .wghub-bottom-nav-item .el-icon {
-    font-size: 20px;
   }
 }
 

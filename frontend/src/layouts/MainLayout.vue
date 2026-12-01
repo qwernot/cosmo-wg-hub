@@ -20,7 +20,7 @@
       </el-menu>
 
       <div style="flex: 1"></div>
-      <div style="padding: 12px 16px; font-size: 12px; opacity: 0.6">v{{ session.version || '0.3.0' }}</div>
+      <div style="padding: 12px 16px; font-size: 12px; opacity: 0.6">v{{ session.version || '1.2.0' }}</div>
     </aside>
 
     <div class="wghub-main">

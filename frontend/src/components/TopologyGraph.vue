@@ -14,7 +14,7 @@
       <div>
         <strong>网络拓扑</strong>
         <span class="wghub-card-desc">
-          左侧内网、右侧隧道与对端 NAS；拖空白平移、滚轮缩放，单击看链路、双击跳转、右键更多。
+          左侧内网、右侧隧道与对端节点；拖空白平移、滚轮缩放，单击看链路、双击跳转、右键更多。
         </span>
       </div>
       <div class="wghub-topo-actions">
