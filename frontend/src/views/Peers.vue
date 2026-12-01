@@ -26,7 +26,6 @@
         </template>
       </el-dropdown>
       <el-button :icon="Refresh" @click="load">刷新</el-button>
-      <el-button :icon="Reading" @click="helpVisible = true">配置说明</el-button>
       <div style="flex: 1"></div>
       <ViewSwitch v-model="viewMode" />
       <el-tag size="small" type="info" effect="plain">在线 {{ onlineCount }} / 共 {{ filtered.length }} 台</el-tag>
@@ -571,7 +570,6 @@
       @done="load"
     />
 
-    <ConfigHelpDrawer v-model="helpVisible" :groups="helpGroups" />
   </div>
 </template>
 
@@ -579,7 +577,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh, ArrowDown, Reading, Upload } from '@element-plus/icons-vue'
+import { Plus, Refresh, ArrowDown, Upload } from '@element-plus/icons-vue'
 import { styledQrDataUrl } from '@/utils/qr'
 import { api } from '@/api/client'
 import type {
@@ -590,7 +588,6 @@ import type {
   WgInterface,
   WgPeer,
 } from '@/api/types'
-import ConfigHelpDrawer from '@/components/ConfigHelpDrawer.vue'
 import InterconnectDialog from '@/components/InterconnectDialog.vue'
 import FieldLabel from '@/components/FieldLabel.vue'
 import FieldTips from '@/components/FieldTips.vue'
@@ -599,7 +596,6 @@ import ViewSwitch from '@/components/ViewSwitch.vue'
 import { useViewMode } from '@/composables/useViewMode'
 import ScenarioPicker from '@/components/ScenarioPicker.vue'
 import {
-  allHelpGroups,
   interfaceFields,
   peerFields,
   peerPresets,
@@ -623,7 +619,6 @@ const { net } = useSystemHealth()
 const homeSubnets = computed(() => net.value?.home_subnets || [])
 
 const P = peerFields
-const helpGroups = allHelpGroups
 void interfaceFields
 
 const interfaces = ref<WgInterface[]>([])
@@ -639,7 +634,6 @@ const keyword = ref('')
 
 const drawerVisible = ref(false)
 const cfgVisible = ref(false)
-const helpVisible = ref(false)
 // 互联邀请（只对「对端 NAS」条目开放）：打开对话框的「已生成的邀请」页签并定位到该条目
 const interconnectVisible = ref(false)
 const invitePeerId = ref<number | undefined>(undefined)

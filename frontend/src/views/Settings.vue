@@ -669,12 +669,11 @@
 
           <el-alert type="info" :closable="false" show-icon style="margin-top: 12px">
             <template #title>
-              忘记某项设置是什么意思？点击「配置说明大全」，或直接点任意设置项旁边的问号图标。
+              忘记某项设置是什么意思？可直接点任意设置项旁边的问号图标查看说明。
               这里只管「改配置」；查看系统状态、做体检与修复请到左侧「系统维护」。
             </template>
           </el-alert>
           <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap">
-            <el-button :icon="Reading" @click="helpVisible = true">打开配置说明大全</el-button>
             <el-button :icon="Document" @click="openLicenses">组件信息</el-button>
           </div>
         </div>
@@ -834,7 +833,6 @@
     <!-- 立即备份：备注 + 目标目录。
          目标目录默认是「应用自己的备份目录」（与以前一样，备份出现在下面的列表里，可下载可还原）；
          也可以顺手在你授权的共享文件夹里留一份副本 —— 那正是备份想防的「同一块盘一起坏」。 -->
-    <ConfigHelpDrawer v-model="helpVisible" :groups="helpGroups" />
   </div>
 </template>
 
@@ -874,7 +872,7 @@ async function setKind(ip: string, kind: string): Promise<void> {
   }
 }
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Reading, Refresh, Document } from '@element-plus/icons-vue'
+import { Plus, Refresh, Document } from '@element-plus/icons-vue'
 import { api } from '@/api/client'
 import type {
   BackupRecord,
@@ -888,14 +886,13 @@ import type {
   User,
   WgInterface,
 } from '@/api/types'
-import ConfigHelpDrawer from '@/components/ConfigHelpDrawer.vue'
 import SecurityCodeBlock from '@/components/SecurityCodeBlock.vue'
 import AdminTOTPDialog from '@/components/AdminTOTPDialog.vue'
 import FieldLabel from '@/components/FieldLabel.vue'
 import FieldTips from '@/components/FieldTips.vue'
 import ItemCard from '@/components/ItemCard.vue'
 import BackupPanel from '@/components/BackupPanel.vue'
-import { allHelpGroups, settingFields, userFields } from '@/constants/fields'
+import { settingFields, userFields } from '@/constants/fields'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { refreshSystemHealth, useSystemHealth } from '@/composables/useSystemHealth'
 import { useSession } from '@/stores/session'
@@ -915,7 +912,6 @@ const { isMobile, dialogWidth } = useBreakpoint()
 
 const S = settingFields
 const U = userFields
-const helpGroups = allHelpGroups
 
 const tab = ref('general')
 const settings = reactive<Record<string, string>>({
@@ -983,7 +979,6 @@ const notifyStatus = ref<NotifyStatus | null>(null)
 const notifyEvents = ref<string[]>([])
 const testingNotify = ref(false)
 const health = ref<Health | null>(null)
-const helpVisible = ref(false)
 
 const users = ref<User[]>([])
 const userDialog = ref(false)

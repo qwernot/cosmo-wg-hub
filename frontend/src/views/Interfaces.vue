@@ -7,7 +7,6 @@
       <el-button :icon="Upload" @click="importVisible = true">导入已有配置</el-button>
       <el-button :icon="Download" @click="exportAll">导出连接配置</el-button>
       <el-button v-if="session.can('iface.write')" :icon="Refresh" @click="applyNow">立即应用</el-button>
-      <el-button :icon="Reading" @click="helpVisible = true">配置说明</el-button>
       <div style="flex: 1"></div>
       <ViewSwitch v-model="viewMode" />
       <el-tag size="small" type="info" effect="plain">共 {{ list.length }} 条连接</el-tag>
@@ -435,7 +434,6 @@
     <!-- 多 NAS 互联：引导式生成邀请 / 导入邀请，建好后刷新列表 -->
     <InterconnectDialog v-model="interconnectVisible" @done="load" />
 
-    <ConfigHelpDrawer v-model="helpVisible" :groups="helpGroups" />
   </div>
 </template>
 
@@ -443,10 +441,9 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Upload, Download, Refresh, ArrowDown, Reading, Connection } from '@element-plus/icons-vue'
+import { Plus, Upload, Download, Refresh, ArrowDown, Connection } from '@element-plus/icons-vue'
 import { api, download } from '@/api/client'
 import type { WgInterface } from '@/api/types'
-import ConfigHelpDrawer from '@/components/ConfigHelpDrawer.vue'
 import InterconnectDialog from '@/components/InterconnectDialog.vue'
 import FieldLabel from '@/components/FieldLabel.vue'
 import FieldTips from '@/components/FieldTips.vue'
@@ -454,7 +451,7 @@ import ItemCard from '@/components/ItemCard.vue'
 import ViewSwitch from '@/components/ViewSwitch.vue'
 import { useViewMode } from '@/composables/useViewMode'
 import ScenarioPicker from '@/components/ScenarioPicker.vue'
-import { allHelpGroups, interfaceFields, interfacePresets } from '@/constants/fields'
+import { interfaceFields, interfacePresets } from '@/constants/fields'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useSystemHealth } from '@/composables/useSystemHealth'
 import { useSession } from '@/stores/session'
@@ -471,7 +468,6 @@ const { isMobile, drawerSize, dialogWidth } = useBreakpoint()
 const { mode: viewMode, isTable } = useViewMode('interfaces')
 
 const F = interfaceFields
-const helpGroups = allHelpGroups
 
 const list = ref<WgInterface[]>([])
 const loading = ref(false)
@@ -484,7 +480,6 @@ const importName = ref('')
 const confVisible = ref(false)
 const confTitle = ref('')
 const confText = ref('')
-const helpVisible = ref(false)
 const interconnectVisible = ref(false)
 const scenario = ref('home')
 

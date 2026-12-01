@@ -19,12 +19,6 @@
         </el-menu-item>
       </el-menu>
 
-      <div class="wghub-sidebar-actions">
-        <button type="button" class="wghub-sidebar-action" @click="helpVisible = true">
-          <el-icon><Reading /></el-icon><span>配置说明大全</span>
-        </button>
-      </div>
-
       <div style="flex: 1"></div>
       <div style="padding: 12px 16px; font-size: 12px; opacity: 0.6">v{{ session.version || '0.3.0' }}</div>
     </aside>
@@ -59,10 +53,6 @@
             {{ backendLabel }}
           </el-tag>
 
-          <el-tooltip content="配置说明大全" placement="bottom">
-            <el-button link :icon="Reading" @click="helpVisible = true" />
-          </el-tooltip>
-
           <!-- 外观：浅色 / 深色 / 跟随系统。
                放在顶栏而不是「系统设置」里：它改的是眼前这个界面，不属于任何一条业务配置；
                想切换的人往往正看着某个页面，不该为了换个底色先跳到设置页。
@@ -93,8 +83,7 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item disabled>{{ myName }}（{{ roleLabel }}）</el-dropdown-item>
-                <el-dropdown-item command="help" divided>配置说明大全</el-dropdown-item>
-                <el-dropdown-item command="password">修改密码</el-dropdown-item>
+                <el-dropdown-item command="password" divided>修改密码</el-dropdown-item>
                 <el-dropdown-item command="totp">
                   二次验证
                   <el-tag
@@ -152,14 +141,7 @@
           <el-icon><component :is="n.icon" /></el-icon><span>{{ n.label }}</span>
         </el-menu-item>
       </el-menu>
-      <div class="wghub-sidebar-actions">
-        <button type="button" class="wghub-sidebar-action" @click="openHelp">
-          <el-icon><Reading /></el-icon><span>配置说明大全</span>
-        </button>
-      </div>
     </el-drawer>
-
-    <ConfigHelpDrawer v-model="helpVisible" :groups="helpGroups" />
 
     <el-dialog v-model="mobileSearchVisible" title="搜索连接与设备" :width="dialogWidth || '92%'" top="8vh">
       <GlobalSearch mobile />
@@ -205,7 +187,6 @@ import {
   Menu,
   Monitor,
   Moon,
-  Reading,
   Connection,
   Sunny,
   WarningFilled,
@@ -214,12 +195,10 @@ import {
   Promotion,
 } from '@element-plus/icons-vue'
 import { api } from '@/api/client'
-import ConfigHelpDrawer from '@/components/ConfigHelpDrawer.vue'
 import TwoFactorDialog from '@/components/TwoFactorDialog.vue'
 import StepUpDialog from '@/components/StepUpDialog.vue'
 import { registerStepUpHandler } from '@/api/client'
 import GlobalSearch from '@/components/GlobalSearch.vue'
-import { allHelpGroups } from '@/constants/fields'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useTheme, type ThemeMode } from '@/composables/useTheme'
 import { refreshSystemHealth, useSystemHealth } from '@/composables/useSystemHealth'
@@ -330,7 +309,6 @@ const syncTip = computed(() =>
     : '与后台的实时通道断开，数据可能不是最新的（会自动重连）',
 )
 
-const helpGroups = allHelpGroups
 
 // ---------------------------------------------------------------- 外观
 
@@ -369,7 +347,6 @@ function onThemeCommand(cmd: string | number | object) {
 const navVisible = ref(false)
 const searchRef = ref()
 const mobileSearchVisible = ref(false)
-const helpVisible = ref(false)
 const pwVisible = ref(false)
 const pw = ref({ old: '', next: '' })
 const totpVisible = ref(false)
@@ -379,11 +356,6 @@ function onMenuSelect(index: string) {
   navVisible.value = false
   if (!navs.some((n) => n.name === index)) return
   router.push({ name: index })
-}
-
-function openHelp() {
-  navVisible.value = false
-  helpVisible.value = true
 }
 
 /** Ctrl/⌘ + K 聚焦搜索：搜索是高频动作，值得给一个快捷键 */
@@ -408,10 +380,6 @@ onUnmounted(() => {
 })
 
 async function onCommand(cmd: string) {
-  if (cmd === 'help') {
-    helpVisible.value = true
-    return
-  }
   if (cmd === 'password') {
     pw.value = { old: '', next: '' }
     pwVisible.value = true

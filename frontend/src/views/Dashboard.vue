@@ -125,7 +125,6 @@
         <el-button type="primary" size="large" :loading="quickStarting" @click="quickStart">
           一键创建推荐连接
         </el-button>
-        <el-button size="large" @click="helpVisible = true">先看看各项设置是什么意思</el-button>
       </div>
       <div class="wghub-onboarding-note">
         创建后如需在外网使用，请到「系统设置」填写对外访问地址，并在路由器上放行所需端口。
@@ -334,7 +333,6 @@
       </el-col>
     </el-row>
 
-    <ConfigHelpDrawer v-model="helpVisible" :groups="helpGroups" />
     </div>
 
     <div v-if="tab === 'topo'">
@@ -350,10 +348,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import * as echarts from 'echarts'
 import { api } from '@/api/client'
 import type { Overview, Status } from '@/api/types'
-import ConfigHelpDrawer from '@/components/ConfigHelpDrawer.vue'
 import TopologyGraph from '@/components/TopologyGraph.vue'
 import ItemCard from '@/components/ItemCard.vue'
-import { allHelpGroups } from '@/constants/fields'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { refreshSystemHealth, useSystemHealth } from '@/composables/useSystemHealth'
 import { useSession } from '@/stores/session'
@@ -373,7 +369,6 @@ const { isMobile } = useBreakpoint()
 const { isDark } = useTheme()
 
 const overview = ref<Overview | null>(null)
-const helpVisible = ref(false)
 const quickStarting = ref(false)
 const chartEl = ref<HTMLElement | null>(null)
 let chart: echarts.ECharts | null = null
@@ -381,7 +376,6 @@ let timer: number | null = null
 
 const series = ref<{ t: string[]; rx: number[]; tx: number[] }>({ t: [], rx: [], tx: [] })
 
-const helpGroups = allHelpGroups
 
 // 系统状态统一由全局健康源提供（顶栏、系统维护与本页同源）
 const { issues, errors } = useSystemHealth()
