@@ -1,0 +1,40 @@
+{
+  "version": "1.2.0",
+  "created_at": "2026-12-02T09:08:45.179428994+08:00",
+  "include_key": true,
+  "interfaces": [
+    {
+      "id": 2,
+      "name": "wg0",
+      "uuid": "d096a3fb-1a13-4211-b84b-2f0260d7a9fe",
+      "private_key": "eA4tr+x9QSFSHbjo0lSd16GOo9ZyyjnPmTEcK+k2H3s=",
+      "listen_port": 51820,
+      "fwmark": 0,
+      "mtu": 1380,
+      "addresses": [
+        "10.235.0.8/24"
+      ],
+      "dns": [],
+      "dns_mode": "off",
+      "route_table": "client",
+      "pre_up": "",
+      "post_up": "",
+      "pre_down": "",
+      "post_down": "",
+      "enabled": true,
+      "autostart": true,
+      "allow_lan": true,
+      "isolate_peers": false,
+      "enable_relay": false,
+      "revision": 0,
+      "created_at": "2026-12-02T01:08:45.177413203Z",
+      "updated_at": "2026-12-02T01:08:45.177413203Z"
+    }
+  ],
+  "peers": [],
+  "settings": {
+    "install_id": "c6b7b08a8e56afa566dc007e28c71649"
+  },
+  "users": [],
+  "has_dns_records": true
+}

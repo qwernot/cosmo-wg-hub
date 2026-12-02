@@ -1032,6 +1032,11 @@ func (s *Service) checkPeerAddrOverlap(ctx context.Context, p *model.Peer, selfI
 	if err != nil {
 		return nil // 连接读不到时另有校验报错，不在这里重复报
 	}
+	// 客户端连接与云端桥接上联（Spoke -> Hub）的对端代表上游路由器/中转中心，
+	// 其 AllowedIPs 本来就需要覆盖整个隧道网段（如 10.235.0.0/24），不能按「服务端分配单机 /32」逻辑判冲突。
+	if it.Kind == model.IfaceKindClient || strings.HasPrefix(p.Remark, BridgeSpokeRemark) {
+		return nil
+	}
 	tunnel := subnetListOf(it)
 	// deviceAddrs 是**这台设备自己**的隧道地址 = 准入地址里落在本连接隧道网段内的那些。
 	//
@@ -1063,7 +1068,7 @@ func (s *Service) checkPeerAddrOverlap(ctx context.Context, p *model.Peer, selfI
 		for _, d := range deviceAddrs {
 			if hostOverlaps(host, d) {
 				return fmt.Errorf("「分配给这台设备的内部地址」%s 与本机这条连接的专用地址 %s 是同一个地址："+
-					"设备会和 NAS 抢同一个地址，请给设备换一个（例如该网段里靠后的位置）", d, a)
+					"设备会和本机抢同一个地址，请给设备换一个（例如该网段里靠后的位置）", d, a)
 			}
 		}
 	}
