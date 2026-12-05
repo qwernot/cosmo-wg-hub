@@ -652,10 +652,14 @@ func (s *Store) ListLogs(ctx context.Context, level, scope, keyword string, limi
 	return out, total, rows.Err()
 }
 
-// PruneLogs 清理旧日志。
+// PruneLogs 清理旧日志并控制表上限，同时截断收缩 WAL 文件体积。
 func (s *Store) PruneLogs(ctx context.Context, before time.Time) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM app_log WHERE ts < ?`, ts(before))
-	return err
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM app_log WHERE ts < ?`, ts(before)); err != nil {
+		return err
+	}
+	_, _ = s.db.ExecContext(ctx, `DELETE FROM app_log WHERE id NOT IN (SELECT id FROM app_log ORDER BY id DESC LIMIT 2000)`)
+	_, _ = s.db.ExecContext(ctx, `PRAGMA wal_checkpoint(TRUNCATE)`)
+	return nil
 }
 
 // ---------------------------------------------------------------- 设置

@@ -128,7 +128,7 @@ func PlanRoutes(in RoutePlanInput) RoutePlan {
 
 		// 红线 1：默认路由永远归系统所有
 		if ones, _ := ipnet.Mask.Size(); ones == 0 {
-			plan.Skip = append(plan.Skip, RouteSkip{CIDR: cidr, Reason: "禁止接管系统默认路由（会切断 NAS 自身上网与 宿主网络）"})
+			plan.Skip = append(plan.Skip, RouteSkip{CIDR: cidr, Reason: "禁止接管系统默认路由（会切断本机自身上网）"})
 			continue
 		}
 		// 红线 2：本接口自身网段由内核自动建立直连路由
@@ -141,13 +141,13 @@ func PlanRoutes(in RoutePlanInput) RoutePlan {
 			plan.Skip = append(plan.Skip, RouteSkip{
 				CIDR:     cidr,
 				Conflict: hit,
-				Reason:   "与 NAS 现有网段 " + hit + " 重叠，为避免影响系统网络已跳过",
+				Reason:   "与本机现有网段 " + hit + " 重叠，为避免影响系统网络已跳过",
 			})
 			continue
 		}
 		// 红线 4：主机已有同目标路由，绝不覆盖
 		if existing[ipnet.String()] || existing[cidr] {
-			plan.Skip = append(plan.Skip, RouteSkip{CIDR: cidr, Reason: "NAS 上已存在相同目标的路线，不覆盖"})
+			plan.Skip = append(plan.Skip, RouteSkip{CIDR: cidr, Reason: "本机上已存在相同目标的路线，不覆盖"})
 			continue
 		}
 		plan.Add = append(plan.Add, ipnet.String())
@@ -249,7 +249,7 @@ func ValidatePeerAllowedIPs(list []string) error {
 		if IsDefaultRouteCIDR(cidr) {
 			return fmt.Errorf("「分配给这台设备的内部地址」不能填写 %s。"+
 				"这是设备的“上网方式”，请改用下面的「设备上网方式」设置；"+
-				"填在这里会修改 NAS 自身的网络，可能影响 宿主网络 等系统功能", strings.TrimSpace(cidr))
+				"填在这里会修改本机自身的网络，可能影响系统正常上网", strings.TrimSpace(cidr))
 		}
 	}
 	return nil

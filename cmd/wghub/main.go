@@ -48,7 +48,7 @@ func main() {
 		case "version", "-v", "--version":
 			v := buildVersion
 			if v == "" {
-				v = "1.2.1"
+				v = "1.2.2"
 			}
 			fmt.Println("wghub", v)
 			return

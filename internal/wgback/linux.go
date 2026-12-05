@@ -11,6 +11,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/vishvananda/netlink"
@@ -873,6 +874,12 @@ func (b *linuxBackend) ensurePolicyRule(dst *net.IPNet, table, fam int) error {
 	return nil
 }
 
+// isNetlinkNotFound 判断 netlink 删除操作是否因目标已不存在而返回错误。
+// Linux rtnetlink 在路由/规则已不存在时常返回 ESRCH ("no such process") 而非 ENOENT。
+func isNetlinkNotFound(err error) bool {
+	return errors.Is(err, os.ErrNotExist) || errors.Is(err, syscall.ESRCH) || errors.Is(err, syscall.ENOENT)
+}
+
 // removePolicyRoute 撤销一条策略路由：先摘规则，再删表内路由，最后同步状态记录。
 func (b *linuxBackend) removePolicyRoute(pr PolicyRoute) (string, error) {
 	_, ipnet, err := net.ParseCIDR(pr.CIDR)
@@ -886,7 +893,7 @@ func (b *linuxBackend) removePolicyRoute(pr PolicyRoute) (string, error) {
 		return "", err
 	}
 	del := &netlink.Route{Dst: ipnet, Table: pr.Table, Family: fam}
-	if err := netlink.RouteDel(del); err != nil && !errors.Is(err, os.ErrNotExist) {
+	if err := netlink.RouteDel(del); err != nil && !isNetlinkNotFound(err) {
 		return "", err
 	}
 	b.state.UnmarkPolicyRoute(pr.Dev, pr.CIDR)
@@ -905,7 +912,7 @@ func (b *linuxBackend) removePolicyRule(dst *net.IPNet, table, fam int) error {
 			continue
 		}
 		r := rules[i]
-		if err := netlink.RuleDel(&r); err != nil && !errors.Is(err, os.ErrNotExist) {
+		if err := netlink.RuleDel(&r); err != nil && !isNetlinkNotFound(err) {
 			return err
 		}
 	}
